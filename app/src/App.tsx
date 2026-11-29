@@ -99,7 +99,7 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
       if (document.visibilityState === "visible") retry();
     };
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setAnswers(loadAnswers(window.localStorage));
+      if (e.key === STORAGE_KEY) setAnswers(delivery.pruneAnswers(board));
       if (e.key === MESSAGES_KEY) setMessages(loadMessages(window.localStorage));
     };
     retry();
