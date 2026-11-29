@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { Todo } from "./data/types";
 import { linkify } from "./linkify";
+import { searchId } from "./search";
 import type { Send, TodoAction } from "./todoActions";
 import { isDone, nextPriority, openSubtasks, subtaskProgress, TODO_PRIORITIES } from "./todos";
 
@@ -27,7 +28,7 @@ export function TodoItem({ todo, items, expanded, onToggle, send, message }: Pro
   const n = todo.comments.length;
 
   return (
-    <li className="todo" data-todo-id={todo.id} data-priority={todo.priority} data-done={done || undefined}>
+    <li className="todo" data-search-id={searchId("todo", todo.id)} data-todo-id={todo.id} data-priority={todo.priority} data-done={done || undefined}>
       <div className="todo-row">
         <input
           type="checkbox"

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import type { Decision, DetailSection, Priority } from "./data/types";
-import type { AppChoice } from "./delivery";
+import type { Choice, Decision, DetailSection, Priority } from "./data/types";
+import { choiceText, type AppChoice } from "./delivery";
 import { ASSISTANT_NAME } from "./config";
 import { bareUrl, Link, linkify } from "./linkify";
 import { effectivePriority, PRIORITIES, PRIORITY_LABEL } from "./priority";
+import { searchId } from "./search";
 import { stampOf } from "./stamp";
 
 // "Explain this better" for one card: sending, sent and waiting for the assistant to reword it, or the last send failed.
@@ -66,14 +67,13 @@ export function DecisionCard({ decision, index, onAnswer, onClarify, clarify, no
   const reference = decision.card_ref || decision.link;
   const referenceUrl = bareUrl(reference ?? "");
   const sourceUrl = bareUrl(decision.link ?? "");
-  const blocks = detailBlocks(decision.details);
   // "Today" follows the shared clock, so a stamp gains its date after midnight Eastern with no new board data.
   const stamp = stampOf(decision, now ?? new Date());
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const priority = effectivePriority(decision);
 
   return (
-    <article className="card" data-decision-id={decision.id} data-priority={priority} aria-labelledby={title ? `${tid} ${qid}` : qid}>
+    <article className="card" data-search-id={searchId("decision", decision.id)} data-decision-id={decision.id} data-priority={priority} aria-labelledby={title ? `${tid} ${qid}` : qid}>
       {title && (
         <h3 className="card-title" id={tid}>
           {linkify(title)}
@@ -142,23 +142,7 @@ export function DecisionCard({ decision, index, onAnswer, onClarify, clarify, no
           )}
         </div>
       </div>
-      {blocks.length > 0 && (
-        <div className="details">
-          {blocks.map((b, i) => {
-            const List = b.ordered ? "ol" : "ul";
-            return (
-              <div key={i} className="details-block">
-                {b.label !== undefined && <p className="details-label">{linkify(b.label)}</p>}
-                <List>
-                  {b.items.map((t, j) => (
-                    <li key={j}>{linkify(t)}</li>
-                  ))}
-                </List>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <DecisionDetails details={decision.details} />
       <p className="after">
         <span className="after-label">After you answer:</span> {linkify(decision.what_happens_after)}
       </p>
@@ -249,6 +233,48 @@ export function DecisionCard({ decision, index, onAnswer, onClarify, clarify, no
     </article>
   );
 }
+
+function DecisionDetails({ details }: { details: Decision["details"] }) {
+  const blocks = detailBlocks(details);
+  if (!blocks.length) return null;
+  return (
+    <div className="details">
+      {blocks.map((b, i) => {
+        const List = b.ordered ? "ol" : "ul";
+        return (
+          <div key={i} className="details-block">
+            {b.label !== undefined && <p className="details-label">{linkify(b.label)}</p>}
+            <List>
+              {b.items.map((t, j) => (
+                <li key={j}>{linkify(t)}</li>
+              ))}
+            </List>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function AnsweredDecision({ decision, answer }: { decision: Decision; answer: Choice }) {
+  return (
+    <article className="card" data-search-id={searchId("decision", decision.id)}>
+      {decision.title?.trim() && <h3 className="card-title">{decision.title}</h3>}
+      {decision.context && <p className="context">{linkify(decision.context)}</p>}
+      <p className="question">{linkify(decision.question)}</p>
+      {decision.blocks && <p className="stamp">Blocks: {decision.blocks}</p>}
+      <DecisionDetails details={decision.details} />
+      <p className="after"><span className="after-label">After you answer:</span> {linkify(decision.what_happens_after)}</p>
+      <div className="details">
+        <ul>{decision.options.map((option) => <li key={option.id}>{option.label}</li>)}</ul>
+      </div>
+      <p className="after"><span className="after-label">Answer:</span> {linkify(choiceText(answer))}</p>
+      {decision.link && decision.link !== decision.card_ref && <CardRef text={decision.link} />}
+      {decision.card_ref && <CardRef text={decision.card_ref} />}
+    </article>
+  );
+}
+
 
 // A bare URL ref is itself the link, keeping the .evidence look. Other refs stay a span, with any URLs inside linked.
 function CardRef({ text, href }: { text: string; href?: string }) {

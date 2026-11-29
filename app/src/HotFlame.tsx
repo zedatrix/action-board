@@ -53,7 +53,8 @@ export function useHotToggles(boardHot: HotMap) {
     setLocal((l) => (mark ? { ...l, [key]: { mark, pending: false } } : without(l, key)));
     if (!mark) setErrors((e) => ({ ...e, [key]: FAILED }));
   }, []);
-  return { hot, pending, error: (link: unknown) => errors[linkKey(link)], toggle };
+  const error = useCallback((link: unknown) => errors[linkKey(link)], [errors]);
+  return { hot, pending, error, toggle };
 }
 
 // A row's mark: its hot map entry, else the glance item's own hot_by / hot_at.

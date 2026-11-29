@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { board as bundledBoard } from "./data/board";
 import type { Decision, Priority, Todo } from "./data/types";
-import { DecisionCard, type ClarifyState, type NotRelevantState } from "./DecisionCard";
+import { AnsweredDecision, DecisionCard, type ClarifyState, type NotRelevantState } from "./DecisionCard";
 import {
   buildClarifyPayload,
   buildNotRelevantPayload,
@@ -22,14 +22,16 @@ import {
   type MessageRecord,
 } from "./delivery";
 import { buildMessagePayload, buildTodoMessagePayload, itemKey, newMessageId, todoMessageKey, type BoardItem } from "./messages";
-import { MessageAssistant, type Draft } from "./MessageAssistant";
+import { MessageAssistant, messageStatusText, type Draft } from "./MessageAssistant";
 import { effectivePriority, groupByPriority, PRIORITY_LABEL, PRIORITY_PATH, sortByPriority } from "./priority";
 import { PrsTab } from "./PrsTab";
+import { DECISION_HISTORY, decisionEntry } from "./search";
+import { useSearchEntries, useSearchTarget } from "./searchContext";
 import { headerDate } from "./stamp";
 import { TodoList } from "./TodoList";
 import { useLiveBoard } from "./useLiveBoard";
 import { useNow } from "./useNow";
-import { needsYou } from "./visibility";
+import { needsYou, wasReraised } from "./visibility";
 
 const TOAST_MS = 5000;
 const WEBHOOK_URL = import.meta.env.ACTION_BOARD_WEBHOOK_URL || undefined;
@@ -52,6 +54,12 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
   // One clock for every card's stamp and the header date, ticking each minute.
   const now = useNow();
   const [answers, setAnswers] = useState<AppAnswers>(() => loadAnswers(window.localStorage));
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const searchTarget = useSearchTarget();
+  useLayoutEffect(() => {
+    if (searchTarget?.tab === "board" && searchTarget.section === DECISION_HISTORY) setHistoryOpen(true);
+  }, [searchTarget]);
+
   const [messages, setMessages] = useState<AppMessages>(() => loadMessages(window.localStorage));
   // Keep drafts by target so typed text survives live updates and reorders.
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
@@ -326,6 +334,20 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
     />
   );
 
+  const messageStatus = useCallback((item: BoardItem) => {
+    const note = latest.get(itemKey(item));
+    return note && messageStatusText(note, Boolean(WEBHOOK_URL));
+  }, [latest]);
+
+  const decisions = useMemo(() => board.decisions.map((decision) => {
+    const local = answers[decision.id]?.payload;
+    const answer = decision.answer ?? (wasReraised(decision, local?.answered_at) ? undefined : local);
+    return { decision, answer };
+  }), [board.decisions, answers]);
+  const entries = useMemo(() => decisions.map(({ decision, answer }) => decisionEntry(decision, answer)), [decisions]);
+  useSearchEntries(entries);
+  const history = decisions.filter(({ answer }) => answer);
+
   // High first, then medium, then low; oldest first within a level. Unsaved taps count already.
   // Shown as one section per level that has cards.
   const queue = sortByPriority(
@@ -390,6 +412,16 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
               </div>
             </>
           )}
+          {history.length > 0 && (
+            <details className="decision-history" open={historyOpen} onToggle={(e) => setHistoryOpen(e.currentTarget.open)}>
+              <summary>{DECISION_HISTORY} ({history.length})</summary>
+              {historyOpen && (
+                <div className="queue-group">
+                  {history.map(({ decision, answer }) => answer && <AnsweredDecision key={decision.id} decision={decision} answer={answer} />)}
+                </div>
+              )}
+            </details>
+          )}
         </section>
 
         <aside className="glance">
@@ -397,7 +429,7 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
         </aside>
       </main>
 
-      {prsPanel && createPortal(<PrsTab glance={board.glance} hot={board.hot} renderMessage={renderMessage} />, prsPanel)}
+      {prsPanel && createPortal(<PrsTab glance={board.glance} hot={board.hot} renderMessage={renderMessage} messageStatus={messageStatus} />, prsPanel)}
 
       <footer className="footer">Board updated {new Date(board.updated_at).toLocaleString()}</footer>
 

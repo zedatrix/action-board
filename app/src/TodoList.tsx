@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { todos as bundledTodos } from "./data/todos";
 import type { Todo } from "./data/types";
 import { parseQuickAdd } from "./quickadd";
+import { searchId, todoEntry } from "./search";
+import { useSearchEntries, useSearchTarget } from "./searchContext";
 import { caughtUp, postTodo, withSaved, type Send, type TodoAction } from "./todoActions";
 import { TodoItem } from "./TodoItem";
 import { completedTodos, isDone, sortTodos } from "./todos";
@@ -19,6 +21,18 @@ export function TodoList({ renderMessage }: { renderMessage?: (todo: Todo) => Re
   const [error, setError] = useState<string | null>(null);
 
   const items = useMemo(() => withSaved(feed.items, saved), [feed, saved]);
+
+  const entries = useMemo(() => items.map(todoEntry), [items]);
+  useSearchEntries(entries);
+  const target = useSearchTarget();
+  const picked = target?.tab === "board" ? items.find((todo) => searchId("todo", todo.id) === target.id) : undefined;
+  const pickedId = picked?.id;
+  const pickedDone = picked && isDone(picked);
+  useLayoutEffect(() => {
+    if (!pickedId) return;
+    if (pickedDone) setShowDone(true);
+    else setOpen((current) => current[pickedId] ? current : { ...current, [pickedId]: true });
+  }, [pickedId, pickedDone, target]);
 
   useEffect(() => {
     setSaved((s) => {

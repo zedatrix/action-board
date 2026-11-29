@@ -1,17 +1,20 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import App from "./App";
 import { ProjectTab } from "./ProjectTab";
 import { project } from "./data/project";
+import { buildIndex, isSearchHotkey, type SearchEntry, type SearchLocation, type TabId } from "./search";
+import { SearchBox } from "./SearchBox";
+import { SearchContext } from "./searchContext";
 import { isEditableTarget, tabIndexForKey } from "./tabKeys";
 
 declare global {
   interface Window {
     // For the desktop app's Go menu (desktop/main.js): the tab labels in order, and select by index.
+    actionBoardSearch?: () => void;
     actionBoardTabs?: { labels(): string[]; select(i: number): boolean };
   }
 }
 
-type TabId = "board" | "prs" | "project";
 const TABS: { id: TabId; label: string }[] = [
   { id: "board", label: "Board" },
   { id: "prs", label: "PRs" },
@@ -28,6 +31,17 @@ export default function Tabs() {
   const [tab, setTab] = useState<TabId>(fromHash);
   const [prsPanel, setPrsPanel] = useState<HTMLDivElement | null>(null);
   const buttons = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [target, setTarget] = useState<SearchLocation | null>(null);
+  const [sources, setSources] = useState<SearchEntry[][]>([]);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const register = useCallback((entries: SearchEntry[]) => {
+    setSources((all) => [...all, entries]);
+    return () => setSources((all) => all.filter((source) => source !== entries));
+  }, []);
+  const labels = Object.fromEntries(TABS.map(({ id, label }) => [id, label])) as Record<TabId, string>;
+  const index = useMemo(() => buildIndex(sources.flat()), [sources]);
+  const searchContext = useMemo(() => ({ register, target }), [register, target]);
 
   useEffect(() => {
     const onHash = () => setTab(fromHash());
@@ -35,12 +49,87 @@ export default function Tabs() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const select = (next: TabId, focus = false) => {
+  const select = useCallback((next: TabId, focus = false) => {
     setTab(next);
     const { pathname, search } = window.location;
     window.history.replaceState(window.history.state, "", next === "board" ? pathname + search : `#${next}`);
     if (focus) buttons.current[next]?.focus();
+  }, []);
+
+  const openSearch = useCallback(() => {
+    if (previousFocus.current) {
+      document.querySelector<HTMLElement>(".board-search input")?.focus();
+      return;
+    }
+    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
+    setSearchOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    const previous = previousFocus.current;
+    previousFocus.current = null;
+    setSearchOpen(false);
+    const currentTab = buttons.current[tab];
+    const focus = previous?.isConnected && previous !== document.body && !previous.closest("[hidden]") ? previous : currentTab;
+    focus?.focus({ preventScroll: true });
+  }, [tab]);
+
+  useEffect(() => {
+    const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing) return;
+      if (isSearchHotkey(e, mac)) {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === "Escape" && previousFocus.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeSearch();
+      }
+    };
+    window.actionBoardSearch = openSearch;
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      delete window.actionBoardSearch;
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [closeSearch, openSearch]);
+
+  const jumpTo = (result: SearchLocation) => {
+    previousFocus.current = null;
+    setSearchOpen(false);
+    select(result.tab);
+    setTarget({ ...result });
   };
+
+  useEffect(() => {
+    if (!target) return;
+    let item: HTMLElement | undefined;
+    let timer: number | undefined;
+    // Give the selected view time to reveal items inside collapsed sections.
+    const frame = window.requestAnimationFrame(() => {
+      const panel = document.getElementById(`panel-${target.tab}`);
+      item = Array.from(panel?.querySelectorAll<HTMLElement>("[data-search-id]") ?? [])
+        .find((element) => element.dataset.searchId === target.id);
+      if (!item) {
+        buttons.current[target.tab]?.focus();
+        return;
+      }
+      for (let parent = item.parentElement; parent && parent !== panel; parent = parent.parentElement) {
+        if (parent instanceof HTMLDetailsElement) parent.open = true;
+      }
+      item.tabIndex = -1;
+      item.focus({ preventScroll: true });
+      item.scrollIntoView?.({ block: "center" });
+      item.classList.add("search-highlight");
+      timer = window.setTimeout(() => item?.classList.remove("search-highlight"), 2200);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      item?.classList.remove("search-highlight");
+    };
+  }, [target]);
 
   // Cmd-1..9 open the tabs in TABS order (Cmd-1 is the first tab), except while typing in a field.
   // The desktop app's Go menu calls window.actionBoardTabs.select, which refuses the same way.
@@ -66,7 +155,7 @@ export default function Tabs() {
       window.removeEventListener("keydown", onKey);
       delete window.actionBoardTabs;
     };
-  }, []);
+  }, [select]);
 
   // Arrow keys, Home and End move between tabs (and select), per the WAI-ARIA tabs pattern.
   const onKeyDown = (e: KeyboardEvent) => {
@@ -78,7 +167,7 @@ export default function Tabs() {
   };
 
   return (
-    <>
+    <SearchContext.Provider value={searchContext}>
       <div className="tabs" role="tablist" aria-label="Views" onKeyDown={onKeyDown}>
         {TABS.map((t) => (
           <button
@@ -106,6 +195,7 @@ export default function Tabs() {
       <div role="tabpanel" id="panel-project" className="tabpanel" aria-labelledby="tab-project" hidden={tab !== "project"}>
         <ProjectTab />
       </div>
-    </>
+      {searchOpen && <SearchBox index={index} labels={labels} onClose={closeSearch} onSelect={jumpTo} />}
+    </SearchContext.Provider>
   );
 }
