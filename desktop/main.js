@@ -1,6 +1,6 @@
 // Electron main process: wraps the Action Board (Vite dev server on :8085) in a desktop window,
 // with a dock badge for open cards, notifications for new ones, a global shortcut, and launch at login.
-const { app, BrowserWindow, Menu, nativeImage, Notification, globalShortcut, shell } = require("electron");
+const { app, BrowserWindow, Menu, MenuItem, nativeImage, Notification, globalShortcut, shell } = require("electron");
 const { execFile, spawn } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -44,6 +44,7 @@ let win = null;
 let quitting = false;
 let serverUp = false;
 let starting = false;
+let recoveryPaused = false;
 let shortcutRegistered = false;
 let lastBadge = null;
 let lastFreshIds = [];
@@ -123,16 +124,24 @@ background:linear-gradient(90deg,#4f7cff,#ff5fa2);color:#fff;text-decoration:non
   return "data:text/html;charset=utf-8," + encodeURIComponent(html);
 }
 
+function loadPage(url) {
+  // The load-failure event handles retries. An interrupted navigation also rejects loadURL.
+  void win.loadURL(url).catch(() => {});
+}
+
 async function connect() {
+  if (quitting || win.isDestroyed() || recoveryPaused) return;
+  loadPage(page("Starting the board...", `<p>Waiting for ${BASE}</p>`));
+  // A replacement renderer can show the waiting page while startup is already in progress.
   if (starting) return;
   starting = true;
-  win.loadURL(page("Starting the board...", `<p>Waiting for ${BASE}</p>`));
   serverUp = await ensureServer();
   starting = false;
+  if (quitting || win.isDestroyed() || recoveryPaused) return;
   if (serverUp) {
-    win.loadURL(BASE);
+    loadPage(BASE);
   } else {
-    win.loadURL(
+    loadPage(
       page(
         "The board did not start",
         `<p>Nothing answered at ${BASE} after trying the launchd job (${LAUNCHD_LABEL}) and vite in ${path.join(BOARD_DIR, "app")}. ` +
@@ -165,17 +174,76 @@ function createWindow(show) {
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
   win.on("page-title-updated", (e) => e.preventDefault());
-  win.webContents.on("did-finish-load", () => refreshTabMenu());
+  const contents = win.webContents;
+  contents.on("did-finish-load", () => refreshTabMenu());
   if (show) win.once("ready-to-show", () => win.show());
 
+  let reloads = [];
+  let retryTimer;
+  let hangTimer;
+  const clearRetry = () => {
+    clearTimeout(retryTimer);
+    retryTimer = undefined;
+  };
+  const clearHang = () => {
+    clearTimeout(hangTimer);
+    hangTimer = undefined;
+  };
+  const recover = () => {
+    clearRetry();
+    clearHang();
+    if (quitting || contents.isDestroyed() || recoveryPaused) return;
+
+    const now = performance.now();
+    reloads = reloads.filter((at) => now - at < 60_000);
+    if (reloads.length >= 3) {
+      recoveryPaused = true;
+      loadPage(page(
+        "The board could not reload",
+        `<p>Automatic reloads have stopped.</p><a href="${RETRY_URL}">Reload</a>`
+      ));
+      return;
+    }
+    reloads.push(now);
+    connect();
+  };
+
+  contents.on("render-process-gone", (_e, { reason }) => {
+    clearHang();
+    if (reason === "clean-exit") return;
+    console.log(`renderer process gone: ${reason}`);
+    recover();
+  });
+  contents.on("unresponsive", () => {
+    if (hangTimer || quitting || recoveryPaused) return;
+    hangTimer = setTimeout(() => {
+      hangTimer = undefined;
+      // render-process-gone handles the reload and applies the shared limit.
+      if (!quitting && !recoveryPaused && !contents.isDestroyed()) contents.forcefullyCrashRenderer();
+    }, 10_000);
+  });
+  contents.on("responsive", clearHang);
+  contents.on("did-fail-load", (_e, errorCode, _description, _url, isMainFrame) => {
+    if (isMainFrame && errorCode !== -3 && !retryTimer && !quitting && !recoveryPaused) {
+      retryTimer = setTimeout(recover, 2_000);
+    }
+  });
+  contents.on("did-navigate", clearRetry);
+  contents.once("destroyed", () => {
+    clearRetry();
+    clearHang();
+  });
+
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (isBoardUrl(url)) win.loadURL(url);
+    if (isBoardUrl(url)) loadPage(url);
     else openOutside(url);
     return { action: "deny" };
   });
   win.webContents.on("will-navigate", (e, url) => {
     if (url === RETRY_URL || url === RETRY_URL + "/") {
       e.preventDefault();
+      clearRetry();
+      recoveryPaused = false;
       connect();
     } else if (!isBoardUrl(url)) {
       e.preventDefault();
@@ -297,15 +365,26 @@ function buildMenu(tabLabels = []) {
       },
     })),
   };
-  Menu.setApplicationMenu(
-    Menu.buildFromTemplate([
-      { role: "appMenu" },
-      { role: "editMenu" },
-      { role: "viewMenu" },
-      ...(items.length ? [go] : []),
-      { role: "windowMenu" },
-    ])
-  );
+  const menu = Menu.buildFromTemplate([
+    { role: "appMenu" },
+    { role: "editMenu", id: "edit" },
+    { role: "viewMenu" },
+    ...(items.length ? [go] : []),
+    { role: "windowMenu" },
+  ]);
+  const edit = menu.getMenuItemById("edit");
+  if (edit?.submenu) {
+    edit.submenu.append(new MenuItem({ type: "separator" }));
+    edit.submenu.append(new MenuItem({
+      label: "Search…   ⌘K",
+      // Leave Cmd-K and Ctrl-K to the renderer so it receives keydown even when a text field has focus.
+      click: () => {
+        showWindow();
+        win?.webContents.executeJavaScript("window.actionBoardSearch?.()").catch(() => {});
+      },
+    }));
+  }
+  Menu.setApplicationMenu(menu);
 }
 
 // After each page load, read the tab labels out of the page and rebuild the menu if they changed.
