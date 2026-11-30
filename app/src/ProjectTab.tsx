@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { project } from "./data/project";
 import { PROJECT_COLUMNS, projectTotals, zonedTime } from "./project";
-import { milestoneEntry, projectTotalEntry, searchId } from "./search";
+import { milestoneEntry, projectOverviewEntry, projectTotalEntry, searchId } from "./search";
 import { useSearchEntries } from "./searchContext";
 
 const PROJECT_NOTE = "Left includes in progress. Duplicate and canceled tickets excluded.";
@@ -12,15 +12,14 @@ export function ProjectTab() {
   const { title, milestones, parent, updated_at } = project;
   const totals = useMemo(() => projectTotals(milestones), [milestones]);
   const entries = useMemo(() => [
-    { tab: "project" as const, id: "project-overview", section: "Milestones", title,
-      fields: [parent.id, parent.url, zonedTime(updated_at), PROJECT_NOTE] },
+    projectOverviewEntry(project, PROJECT_NOTE),
     ...milestones.map(milestoneEntry),
     projectTotalEntry(totals),
   ], [title, milestones, parent, updated_at, totals]);
   useSearchEntries(entries);
   return (
     <main className="project">
-      <div data-search-id="project-overview">
+      <div data-search-id={searchId("project-overview")}>
         <h2 className="kicker">
           {title} <span className="n">{milestones.length}</span>
         </h2>
@@ -66,7 +65,7 @@ export function ProjectTab() {
             ))}
           </tbody>
           <tfoot>
-            <tr className="project-total" data-search-id="project-total">
+            <tr className="project-total" data-search-id={searchId("project-total")}>
               <th scope="row">All milestones</th>
               {PROJECT_COLUMNS.map((c) => (
                 <td className="num" key={c.key}>

@@ -1,18 +1,23 @@
-import type { Choice, Decision, ProjectCounts, ProjectMilestone, Ticket, Todo } from "./data/types";
+import type { Choice, Decision, Project, ProjectCounts, ProjectMilestone, Ticket, Todo } from "./data/types";
 import type { PrFeedItem } from "./feedTypes";
-import { PROJECT_COLUMNS } from "./project";
+import { PROJECT_COLUMNS, zonedTime } from "./project";
 import { CI_LABEL, commentsText, openReasons, reviewerLine } from "./prFeed";
 import { effectivePriority, PRIORITY_LABEL } from "./priority";
 import type { PrRow } from "./prs";
 import type { TabKey } from "./tabKeys";
 
 export type TabId = "board" | "prs" | "project";
-export type SearchLocation = { tab: TabId; id: string; section: string };
+export const SEARCH_KINDS = [
+  "decision", "pr", "feed-pr", "ticket", "todo", "milestone", "project-total", "project-overview",
+] as const;
+type SearchKind = typeof SEARCH_KINDS[number];
+type SearchId = SearchKind | `${SearchKind}:${string}`;
+export type SearchLocation = { tab: TabId; id: SearchId; section: string };
 type Field = string | number | null | undefined;
 export type SearchEntry = SearchLocation & { title: string; fields: Field[] };
 type IndexedEntry = SearchLocation & { title: string; fields: string[]; text: string };
 
-export const searchId = (kind: string, id: string) => `${kind}:${id}`;
+export const searchId = (kind: SearchKind, id?: string): SearchId => id === undefined ? kind : `${kind}:${id}`;
 const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
 
 export function buildIndex(sources: readonly SearchEntry[]): IndexedEntry[] {
@@ -118,5 +123,12 @@ export function milestoneEntry(m: ProjectMilestone): SearchEntry {
 }
 
 export function projectTotalEntry(totals: ProjectCounts): SearchEntry {
-  return { tab: "project", id: "project-total", section: "Milestones", title: "All milestones", fields: countFields(totals) };
+  return { tab: "project", id: searchId("project-total"), section: "Milestones", title: "All milestones", fields: countFields(totals) };
+}
+
+export function projectOverviewEntry({ title, parent, updated_at }: Project, note: string): SearchEntry {
+  return {
+    tab: "project", id: searchId("project-overview"), section: "Milestones", title,
+    fields: [parent.id, parent.url, zonedTime(updated_at), note],
+  };
 }

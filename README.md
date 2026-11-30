@@ -294,11 +294,28 @@ opens global search.
 The desktop app reloads after the renderer exits unexpectedly and restarts a renderer that stays unresponsive for
 10 seconds. It tries up to three automatic reloads in 60 seconds, then offers a **Reload** link.
 
-On macOS the packaged app registers a login item and starts hidden at login. Run `npm run package` in `desktop/`
-to build and ad-hoc sign the Apple Silicon app under `desktop/dist/`. The app uses the existing server when it is
-running, then tries the launchd job and the local Vite install. Set `ACTION_BOARD_HOME` if the packaged app should
-find the checkout somewhere other than `~/action-board`. Set `ACTION_BOARD_URL` to override the default loopback
-URL. The app uses `ACTION_BOARD_PORT` or the port in `app/.env.local` when present.
+On macOS the packaged app registers a login item and starts hidden at login. To release and install the Apple
+Silicon app, install the locked dependencies with `npm ci` in `app/`, `desktop/`, and `e2e/`, then run from `desktop/`:
+
+```bash
+npm run release
+npm run install-app
+```
+
+`release` runs the desktop and app tests, packages and ad-hoc signs the app, then launches the packaged binary
+against a temporary Vite server seeded with sample data. The smoke checks the window, Cmd-K and every search result
+kind, badge agreement with the board and CLI (including a re-raised decision), and automatic renderer crash recovery.
+Each check prints PASS or FAIL. On failure, the smoke keeps its temporary directory with logs and any screenshots
+it could capture. Use `npm run smoke -- --app PATH` to smoke-test a specific packaged executable.
+
+After the smoke passes, `release` writes `dist/SMOKE-PASS` with the git HEAD and the SHA-256 of the packaged
+`app.asar`. `install-app` verifies both, warns about a dirty worktree, copies the app to `/Applications`, quits
+the running copy if present, and opens the installed app.
+
+The installed app uses the existing server when it is running, then tries the launchd job and the local Vite
+install. Set `ACTION_BOARD_HOME` if the packaged app should find the checkout somewhere other than
+`~/action-board`. Set `ACTION_BOARD_URL` to override the default loopback URL. The app uses
+`ACTION_BOARD_PORT` or the port in `app/.env.local` when present.
 
 The icon is built from `desktop/icon/action-board-icon.svg`. To regenerate the checked-in icon files offline, run
 `npm run icon` in `desktop/` with FFmpeg and its librsvg decoder installed.

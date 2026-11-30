@@ -1,0 +1,41 @@
+{
+  "fetched_at": "2026-11-23T15:00:00.000Z",
+  "github": {
+    "ok": true,
+    "login": "sample-user",
+    "error": null,
+    "last_ok": "2026-11-23T15:00:00.000Z"
+  },
+  "rate_limit": null,
+  "prs": [
+    {
+      "link": "https://github.com/acme/example-web/pull/99",
+      "repo": "acme/example-web",
+      "number": 99,
+      "title": "Resize preview thumbnails",
+      "author": "sample-user",
+      "mine": true,
+      "base": "main",
+      "head": "preview-thumbnails",
+      "head_oid": "",
+      "review_decision": null,
+      "reviewers": [],
+      "ci": "none",
+      "checks": {
+        "passed": 0,
+        "failed": 0,
+        "pending": 0
+      },
+      "failing_checks": 0,
+      "labels": [],
+      "comments": 0,
+      "additions": 0,
+      "deletions": 0,
+      "unresolved_count": 0,
+      "unresolved_more": false,
+      "unresolved": [],
+      "created_at": "2026-11-23T14:00:00.000Z",
+      "updated_at": "2026-11-23T15:00:00.000Z"
+    }
+  ]
+}
