@@ -7,7 +7,7 @@ export const todos: Todos =
   "items": [
     {
       "id": "send-preview",
-      "name": "Send the website preview",
+      "name": "Email the pilot access checklist",
       "priority": "high",
       "comments": [],
       "created_at": "2026-11-23T14:00:00.000Z",

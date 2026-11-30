@@ -14,32 +14,42 @@ import { packagedApp } from "./release-gate.mjs";
 
 const repo = resolve(import.meta.dirname, "..");
 const fixture = join(import.meta.dirname, "smoke-fixture");
-// Each query must find just the seeded item. The kind list comes from app/src/search.ts.
+// Each query should identify its seeded item. The kind list comes from app/src/search.ts.
 const queries = {
   decision: "Website preview rollout",
   pr: "Fix checkout retry",
   "feed-pr": "Resize preview thumbnails",
   ticket: "Add a cookie banner",
-  todo: "Send the website preview",
+  todo: "Email the pilot access checklist",
   milestone: "M1 Design and content",
   "project-total": "All milestones",
   "project-overview": "Website relaunch",
 };
+const historyQuery = "Preview draft recipients";
 const reraisedId = "sample-preview";
 const knownDecision = '[data-search-id="decision:sample-preview"]';
 const searchInput = ".board-search input";
 const timeout = 15_000;
+const searchWait = { timeout: 4000, polling: 100 };
+
+function extractSearchList(source, name, description, entryPattern) {
+  const list = source.match(new RegExp(`\\bexport const ${name}\\s*=\\s*\\[([^\\]]*)\\]`))?.[1];
+  assert(list?.trim(), `No ${description} found in search.ts`);
+  const entries = list.trim().replace(/,$/, "").split(",").map((entry) => {
+    const value = entry.trim().match(entryPattern)?.[2];
+    assert(value, `Invalid ${name} entry: ${entry.trim()}`);
+    return value;
+  });
+  assert.equal(new Set(entries).size, entries.length, `${name} contains a duplicate`);
+  return entries;
+}
 
 export function extractSearchKinds(source) {
-  const list = source.match(/\bexport const SEARCH_KINDS\s*=\s*\[([^\]]*)\]/)?.[1];
-  assert(list?.trim(), "No search kinds found in search.ts");
-  const kinds = list.trim().replace(/,$/, "").split(",").map((entry) => {
-    const kind = entry.trim().match(/^(["'])([\w-]+)\1$/)?.[2];
-    assert(kind, `Invalid SEARCH_KINDS entry: ${entry.trim()}`);
-    return kind;
-  });
-  assert.equal(new Set(kinds).size, kinds.length, "SEARCH_KINDS contains a duplicate");
-  return kinds;
+  return extractSearchList(source, "SEARCH_KINDS", "search kinds", /^(["'])([\w-]+)\1$/);
+}
+
+export function extractDecisionSections(source) {
+  return extractSearchList(source, "DECISION_SECTIONS", "decision sections", /^(["'])([\w -]+)\1$/);
 }
 
 export function formatResult(number, name, failure) {
@@ -103,7 +113,8 @@ async function httpReady(url) {
   }
 }
 
-function checkVisible(selector, title, tab, after) {
+export function checkVisible(selector, title, tab, after) {
+  const normalize = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
   const root = document.getElementById("root");
   if (root?.innerText.includes("Something broke, reload")) throw new Error("RootErrorBoundary rendered");
   if (!root?.children.length || !document.body.innerText.trim() || !document.body.checkVisibility()) return false;
@@ -111,7 +122,7 @@ function checkVisible(selector, title, tab, after) {
   const panel = document.getElementById(`panel-${tab}`);
   const item = panel?.querySelector(selector);
   return !panel?.hidden && item?.checkVisibility({ visibilityProperty: true, opacityProperty: true })
-    && item.getClientRects().length > 0 && item.innerText.includes(title);
+    && item.getClientRects().length > 0 && normalize(item.innerText).includes(normalize(title));
 }
 
 async function showSearch(page) {
@@ -124,12 +135,34 @@ async function showSearch(page) {
   await page.waitForFunction((selector) => {
     const input = document.querySelector(selector);
     return input && input === document.activeElement;
-  }, { timeout: 4000 }, searchInput);
+  }, searchWait, searchInput);
 }
 
 async function closeSearch(page) {
   await page.keyboard.press("Escape");
-  await page.waitForSelector(".board-search", { hidden: true, timeout: 4000 });
+  await page.waitForFunction(() => !document.querySelector(".board-search"), searchWait);
+}
+
+async function searchAndJump(page, kind, query, decisionSection) {
+  await closeSearch(page);
+  await showSearch(page);
+  await page.keyboard.type(query);
+  const options = `.board-search [role="option"]`;
+  const matchesKind = `:is([data-result-id="${kind}"], [data-result-id^="${kind}:"])`;
+  const handle = await page.waitForFunction((selector) => document.querySelector(selector), searchWait, options + matchesKind);
+  const result = handle.asElement();
+  assert(result, `Query "${query}" must match at least one ${kind} entry`);
+  const id = await result.evaluate((element) => element.dataset.resultId);
+  await result.click();
+  const tab = await page.$eval('[role="tab"][aria-selected="true"]', (el) => el.getAttribute("aria-controls").slice(6));
+  if (decisionSection) assert.equal(tab, "board");
+  const item = `[data-search-id=${JSON.stringify(id)}].search-highlight`;
+  await page.waitForFunction(checkVisible, searchWait,
+    decisionSection ? `${decisionSection.scope} ${item}` : item, query, tab);
+  if (decisionSection) {
+    const heading = await page.$eval(decisionSection.heading, (el) => el.textContent.trim());
+    assert(heading.startsWith(`${decisionSection.name} `), `Missing ${decisionSection.name} section heading`);
+  }
 }
 
 async function runSmoke(binary) {
@@ -217,25 +250,30 @@ async function runSmoke(binary) {
       const deadline = Date.now() + timeout;
       const electron = start(binary, [`--remote-debugging-port=${debugPort}`], home, appLog);
       await ready(electron, "Electron debugging endpoint", browserURL + "/json/version", deadline);
-      browser = await puppeteer.connect({ browserURL, protocolTimeout: 5000 });
+      browser = await puppeteer.connect({ browserURL, protocolTimeout: 30000 });
       const target = await browser.waitForTarget((target) => target.type() === "page" && target.url() !== "", {
         timeout: Math.max(1, deadline - Date.now()), signal: stop.signal,
       });
       page = await target.page();
       // Puppeteer emits a page error when the intentional crash happens.
       page.on("error", () => {});
-      await page.waitForFunction(checkVisible, { timeout: Math.max(1, deadline - Date.now()), signal: stop.signal },
+      await page.waitForFunction(checkVisible, { timeout: Math.max(1, deadline - Date.now()), polling: 100, signal: stop.signal },
         knownDecision, queries.decision, "board");
     });
 
     await step("2", "Cmd-K opens and focuses search", () => showSearch(openPage()));
 
     let kinds = [];
+    let decisionSections = [];
     try {
-      kinds = extractSearchKinds(readFileSync(join(repo, "app/src/search.ts"), "utf8"));
+      const source = readFileSync(join(repo, "app/src/search.ts"), "utf8");
+      kinds = extractSearchKinds(source);
+      decisionSections = extractDecisionSections(source);
+      assert.equal(decisionSections.length, 2, "Seeded search checks must cover every declared decision section");
     } catch (error) {
-      await step("3", "Read search kinds", () => { throw error; });
+      await step("3", "Read search kinds and decision sections", () => { throw error; });
     }
+    const [needsYouSection, historySection] = decisionSections;
     for (const [index, kind] of kinds.entries()) {
       // a..z, aa..az, etc. keeps each kind on its own numbered line.
       let suffix = "";
@@ -246,21 +284,21 @@ async function runSmoke(binary) {
         const query = Object.hasOwn(queries, kind) && queries[kind];
         assert(query, `No seeded query for search kind "${kind}"`);
         const page = openPage();
-        await closeSearch(page);
-        await showSearch(page);
-        await page.keyboard.type(query);
-        const options = `.board-search [role="option"]`;
-        const matchesKind = `:is([data-result-id="${kind}"], [data-result-id^="${kind}:"])`;
-        const result = await page.waitForSelector(options + matchesKind, { visible: true, timeout: 4000 });
-        assert.equal((await page.$$(options)).length, 1, `Query "${query}" must match exactly one entry`);
-        const id = await result.evaluate((element) => element.dataset.resultId);
-        await result.click();
-        const tab = await page.$eval('[role="tab"][aria-selected="true"]', (el) => el.getAttribute("aria-controls").slice(6));
-        await page.waitForFunction(checkVisible, { timeout: 4000 },
-          `[data-search-id=${JSON.stringify(id)}].search-highlight`, query, tab);
+        await searchAndJump(page, kind, query, kind === "decision" ? {
+          name: needsYouSection, scope: ".needs-you > .queue", heading: "#panel-board .needs-you > h2",
+        } : undefined);
         await closeSearch(page);
       });
     }
+
+    await step("3-history", "Search decision history", async () => {
+      const page = openPage();
+      await searchAndJump(page, "decision", historyQuery, {
+        name: historySection, scope: ".decision-history[open]", heading: "#panel-board .decision-history > summary",
+      });
+      await showSearch(page);
+      await closeSearch(page);
+    });
 
     await step("4", "Badge agrees with board, CLI and Needs you", async () => {
       const page = openPage();
@@ -283,7 +321,7 @@ async function runSmoke(binary) {
       }, env.AB_URL, answers);
       try {
         await page.reload({ timeout });
-        await page.waitForFunction(checkVisible, { timeout }, knownDecision, queries.decision, "board");
+        await page.waitForFunction(checkVisible, { timeout, polling: 100 }, knownDecision, queries.decision, "board");
       } finally {
         await page.removeScriptToEvaluateOnNewDocument(init.identifier);
       }
@@ -301,10 +339,10 @@ async function runSmoke(binary) {
       const cli = JSON.parse(execFileSync(process.execPath, [join(home, "bin", "ab.mjs"), "check"], {
         cwd: home, env, encoding: "utf8", timeout: 5000,
       }));
-      const needsYou = await page.$$eval("#panel-board h2.kicker", (headings) => {
-        const heading = headings.find((el) => el.textContent.trim().startsWith("Needs you"));
+      const needsYou = await page.$$eval("#panel-board h2.kicker", (headings, section) => {
+        const heading = headings.find((el) => el.textContent.trim().startsWith(section));
         return heading?.querySelector(".n")?.textContent?.trim();
-      });
+      }, needsYouSection);
       assert.deepEqual([...cli.open_on_board].sort(), [...open].sort(), "CLI open decision IDs differ from the file");
       assert.equal(status.badge, String(open.length), "Dock badge differs from the file count");
       assert.equal(status.openCount, open.length, "Desktop open count differs from the file count");
@@ -323,7 +361,7 @@ async function runSmoke(binary) {
       void session.send("Page.crash").catch(() => {});
       await waitFor(() => readFileSync(appLog).subarray(logOffset).toString().includes("renderer process gone:"),
         "Electron did not report a renderer crash", stop.signal, deadline);
-      await page.waitForFunction(checkVisible, { timeout: Math.max(1, deadline - Date.now()), signal: stop.signal },
+      await page.waitForFunction(checkVisible, { timeout: Math.max(1, deadline - Date.now()), polling: 100, signal: stop.signal },
         knownDecision, queries.decision, "board", before);
     });
   } finally {

@@ -55,12 +55,13 @@ export function isSearchHotkey(e: TabKey, mac: boolean): boolean {
   return e.key.toLowerCase() === "k" && !e.altKey && !e.shiftKey && (mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey);
 }
 
-export const DECISION_HISTORY = "Decision history";
+export const DECISION_SECTIONS = ["Needs you", "Decision history"] as const;
+export const [NEEDS_YOU, DECISION_HISTORY] = DECISION_SECTIONS;
 export const ADDITIONAL_PRS = "Additional GitHub PRs";
 
 export function decisionEntry(d: Decision, answer: Choice | undefined = d.answer): SearchEntry {
   return {
-    tab: "board", id: searchId("decision", d.id), section: answer ? DECISION_HISTORY : "Needs you",
+    tab: "board", id: searchId("decision", d.id), section: answer ? DECISION_HISTORY : NEEDS_YOU,
     title: d.title?.trim() || d.question,
     fields: [
       d.question, d.context, ...(d.details ?? []).flatMap((detail) => typeof detail === "string" ? [detail] : [detail.label, ...detail.items]),

@@ -173,7 +173,11 @@ function createWindow(show) {
     backgroundColor: "#0b0b10",
     show: false,
     icon: ICON,
-    webPreferences: { contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      ...(SMOKE ? { backgroundThrottling: false } : {}),
+    },
   });
   win.on("page-title-updated", (e) => e.preventDefault());
   const contents = win.webContents;

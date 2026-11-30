@@ -7,7 +7,7 @@ const test = require("node:test");
 
 const source = readFileSync(require.resolve("../main"), "utf8");
 
-function desktop() {
+function desktop(env = {}) {
   const loads = [];
   const scripts = [];
   const editItems = [];
@@ -16,6 +16,7 @@ function desktop() {
   let nextTimer = 0;
   let crashes = 0;
   let menu;
+  let webPreferences;
   const contents = Object.assign(new EventEmitter(), {
     isDestroyed: () => false,
     forcefullyCrashRenderer() {
@@ -29,6 +30,11 @@ function desktop() {
     },
   });
   class TestWindow extends EventEmitter {
+    constructor(options) {
+      super();
+      webPreferences = options.webPreferences;
+    }
+
     webContents = contents;
     isDestroyed = () => false;
     isMinimized = () => false;
@@ -65,7 +71,7 @@ function desktop() {
   runInNewContext(source + "\ncreateWindow(false); buildMenu();", {
     require: (id) => id === "electron" ? electron : id === "./logic" ? require("../logic") : require(id),
     __dirname: require("node:path").dirname(require.resolve("../main")),
-    process: { env: { ACTION_BOARD_URL: "http://127.0.0.1:8085" }, platform: "linux" },
+    process: { env: { ACTION_BOARD_URL: "http://127.0.0.1:8085", ...env }, platform: "linux" },
     console: { log() {} },
     URL,
     AbortSignal,
@@ -79,7 +85,7 @@ function desktop() {
     clearTimeout: (id) => timers.delete(id),
   });
   return {
-    contents, loads, scripts, editItems, menu,
+    contents, loads, scripts, editItems, menu, webPreferences,
     get crashes() { return crashes; },
     advance(ms) {
       const end = clock + ms;
@@ -97,6 +103,11 @@ function desktop() {
 
 const gone = (contents, reason = "crashed") => contents.emit("render-process-gone", {}, { reason });
 const boardLoads = (loads) => loads.filter((url) => url === "http://127.0.0.1:8085").length;
+
+test("disables background throttling only in smoke mode", () => {
+  assert.equal(desktop().webPreferences.backgroundThrottling, undefined);
+  assert.equal(desktop({ ACTION_BOARD_SMOKE: "1" }).webPreferences.backgroundThrottling, false);
+});
 
 test("the Edit menu opens board search and leaves Cmd-K to the renderer", async () => {
   const { menu, editItems, scripts } = desktop();

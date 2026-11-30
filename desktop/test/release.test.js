@@ -4,11 +4,12 @@ const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { before, test } = require("node:test");
+const { runInNewContext } = require("node:vm");
 
 const { verifyStamp } = require("../release-gate.mjs");
-let extractSearchKinds, formatResult;
+let checkVisible, extractDecisionSections, extractSearchKinds, formatResult;
 before(async () => {
-  ({ extractSearchKinds, formatResult } = await import("../release-smoke.mjs"));
+  ({ checkVisible, extractDecisionSections, extractSearchKinds, formatResult } = await import("../release-smoke.mjs"));
 });
 
 test("extracts the declared search kinds, including singletons and future entries", () => {
@@ -29,6 +30,28 @@ test("the app's actual search source declares each existing kind", () => {
   for (const kind of ["decision", "pr", "feed-pr", "ticket", "todo", "milestone", "project-total", "project-overview"]) {
     assert(kinds.includes(kind), `Missing ${kind}`);
   }
+});
+
+test("reads the decision section labels from the app's search source", () => {
+  const source = readFileSync(join(__dirname, "../../app/src/search.ts"), "utf8");
+  assert.deepEqual(extractDecisionSections(source), ["Needs you", "Decision history"]);
+});
+
+test("visible text can differ from the query in case and whitespace", () => {
+  const item = {
+    innerText: "  WEBSITE\n\t RELAUNCH  ",
+    checkVisibility: () => true,
+    getClientRects: () => [{}],
+  };
+  const panel = { hidden: false, querySelector: () => item };
+  const document = {
+    body: item,
+    getElementById: (id) => id === "root" ? { children: [panel], innerText: item.innerText } : panel,
+  };
+  const visible = runInNewContext(`(${checkVisible})`, { document });
+  assert.equal(visible(".search-highlight", "Website Relaunch", "project"), true);
+  panel.hidden = true;
+  assert.equal(visible(".search-highlight", "Website Relaunch", "project"), false);
 });
 
 test("formats a single PASS or FAIL line with the failure reason and screenshot path", () => {
