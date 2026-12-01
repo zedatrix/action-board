@@ -25,7 +25,7 @@ import { buildMessagePayload, buildTodoMessagePayload, itemKey, newMessageId, to
 import { MessageAssistant, messageStatusText, type Draft } from "./MessageAssistant";
 import { effectivePriority, groupByPriority, PRIORITY_LABEL, PRIORITY_PATH, sortByPriority } from "./priority";
 import { PrsTab } from "./PrsTab";
-import { DECISION_HISTORY, decisionEntry } from "./search";
+import { DECISION_HISTORY, NEEDS_YOU, decisionEntry } from "./search";
 import { useSearchEntries, useSearchTarget } from "./searchContext";
 import { headerDate } from "./stamp";
 import { TodoList } from "./TodoList";
@@ -374,7 +374,7 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
       <main className="shell">
         <section className="needs-you">
           <h2 className="kicker">
-            Needs you <span className="n">{queue.length}</span>
+            {NEEDS_YOU} <span className="n">{queue.length}</span>
           </h2>
           {queue.length === 0 ? (
             <p className="empty">Nothing needs you right now.</p>

@@ -67,6 +67,7 @@ export function SearchBox({ index, labels, onClose, onSelect }: Props) {
             id={`${listId}-${i}`}
             ref={i === active ? activeOption : null}
             role="option"
+            data-result-id={result.id}
             aria-selected={i === active}
             onClick={() => onSelect(result)}
           >

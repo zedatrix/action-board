@@ -1,0 +1,18 @@
+{
+  "sample-preview": {
+    "payload": {
+      "event": "decision.answered",
+      "decision_id": "sample-preview",
+      "card_ref": "https://example.com/preview",
+      "question": "Who should see the first draft of the preview?",
+      "answer": "team",
+      "answer_label": "Internal team",
+      "answered_at": "2026-11-23T14:30:00.000Z",
+      "answered_by": "app"
+    },
+    "status": "delivered",
+    "attempts": 1,
+    "last_http": 200,
+    "last_at": "2026-11-23T14:30:00.000Z"
+  }
+}

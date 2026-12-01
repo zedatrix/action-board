@@ -7,6 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { createTracker, notificationFor, tabMenuItems } = require("./logic");
 
+const SMOKE = process.env.ACTION_BOARD_SMOKE === "1";
 const BOARD_DIR = process.env.ACTION_BOARD_HOME || (app.isPackaged
   ? path.join(os.homedir(), "action-board")
   : path.resolve(__dirname, ".."));
@@ -106,6 +107,7 @@ function spawnVite() {
 // Reuse a running board; otherwise start it the way it runs today (launchd job, then vite directly).
 async function ensureServer() {
   if (await probe()) return true;
+  if (SMOKE) return false; // The smoke runner owns Vite and uses a private port.
   if (process.platform === "darwin") {
     await kickstartLaunchd();
     if (await waitUp(15000)) return true;
@@ -171,7 +173,11 @@ function createWindow(show) {
     backgroundColor: "#0b0b10",
     show: false,
     icon: ICON,
-    webPreferences: { contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      ...(SMOKE ? { backgroundThrottling: false } : {}),
+    },
   });
   win.on("page-title-updated", (e) => e.preventDefault());
   const contents = win.webContents;
@@ -409,7 +415,7 @@ async function refreshTabMenu(attempt = 0) {
 }
 
 function launchedHidden() {
-  if (process.platform !== "darwin") return false;
+  if (SMOKE || process.platform !== "darwin") return false;
   const s = app.getLoginItemSettings();
   return Boolean(s.wasOpenedAsHidden || s.wasOpenedAtLogin);
 }
@@ -417,12 +423,14 @@ function launchedHidden() {
 function start() {
   buildMenu();
   if (app.dock && !ICON.isEmpty()) app.dock.setIcon(ICON);
-  if (app.isPackaged && process.platform === "darwin") app.setLoginItemSettings({ openAtLogin: true, openAsHidden: true });
+  if (!SMOKE && app.isPackaged && process.platform === "darwin") app.setLoginItemSettings({ openAtLogin: true, openAsHidden: true });
 
   createWindow(!launchedHidden());
 
-  shortcutRegistered = globalShortcut.register(SHORTCUT, toggleWindow);
-  console.log(`global shortcut ${SHORTCUT} ${shortcutRegistered ? "registered" : "NOT registered"}`);
+  if (!SMOKE) {
+    shortcutRegistered = globalShortcut.register(SHORTCUT, toggleWindow);
+    console.log(`global shortcut ${SHORTCUT} ${shortcutRegistered ? "registered" : "NOT registered"}`);
+  }
 
   app.on("activate", () => showWindow());
   app.on("before-quit", () => {
