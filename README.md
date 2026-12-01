@@ -45,9 +45,8 @@ The Board tab on a phone (390px wide).
 
 ## What it is
 
-The page has two tabs at the top: **Board** (the default) and the **project tab**, whose label is the project title
-stored in its data file (the example is "Website relaunch"). The selected tab is kept in the URL: `#project` opens the
-project tab, no hash means the Board. Arrow keys, Home and End move between tabs.
+The page has three tabs at the top: **Board** (the default), **PRs**, and the **project tab**. The project tab uses the
+title in its data file (the example is "Website relaunch"). The selected tab is kept in the URL.
 
 ### The Board tab
 
@@ -81,7 +80,8 @@ project tab, no hash means the Board. Arrow keys, Home and End move between tabs
     (`ab clear <id> --reason "not relevant"`). It shows "Clearing..." until the card is gone.
 - **Answering on the page.** The card disappears right away, a toast says "Answered: Approve", the answer is kept
   in the browser (localStorage) and sent to the webhook as `decision.answered`. The answer becomes permanent when the
-  CoS bot records it with `ab answer`. Until then the browser hides the card on its own.
+  CoS bot records it with `ab answer`. Before that, re-raising the card with a newer timestamp discards the old
+  local answer and brings the card back to **Needs you**. Open **Decision history** to read answered cards.
 - **To-do** (beside the queue on wide screens, under it on narrow ones). One running list shows open tasks
   from urgent to low, with oldest first within each priority. Open **Done (N)** below the list to reopen completed tasks.
   Change priority, add comments or subtasks, and complete items in place. Quick add recognizes priority tokens,
@@ -107,7 +107,8 @@ Project PRs target the `project` branch, with a `project/` head or a title like 
 a fallback for entries without a base branch.
 
 Each entry links to its source and has a **Message &lt;assistant&gt;** button. Enter sends a note as `item.message`.
-Shift+Enter or Cmd/Ctrl+Enter adds a line. The composer closes after delivery.
+Shift+Enter or Cmd/Ctrl+Enter adds a line. The composer closes after delivery. Expand **Additional GitHub PRs**
+to see feed entries outside the lists written by `ab glance`.
 
 ### The project tab
 
@@ -122,6 +123,13 @@ file.
 Cmd+1 opens Board, Cmd+2 opens PRs, and Cmd+3 opens the project tab. The shortcuts pause while a text field has
 focus. Arrow keys, Home and End select tabs when the tab bar has focus. The PRs and project tabs can be opened
 directly with `#prs` and `#project`.
+
+### Global search
+
+Press Cmd+K on Mac or Ctrl+K elsewhere to search decisions, to-dos, PRs, tickets and milestones across all tabs.
+Search includes answered decisions, completed to-dos and PR review details. Click a result or select it with
+the arrow keys and Enter to jump to it. Esc closes search and restores focus. Cmd+F and Ctrl+F keep their
+usual find-in-page behavior.
 
 ## Requirements and install
 
@@ -280,7 +288,11 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8085/__ab/board   # 20
 
 Install Electron in `desktop/` with `npm ci`, then run `npm start` from that directory. The app opens the local board,
 shows the open decision count on the Dock, and sends a notification for each new decision after the first sync.
-Cmd/Ctrl+Shift+A toggles the window. The **Go** menu shares the board's tab shortcuts.
+Cmd/Ctrl+Shift+A toggles the window. The **Go** menu shares the board's tab shortcuts and **Edit → Search…**
+opens global search.
+
+The desktop app reloads after the renderer exits unexpectedly and restarts a renderer that stays unresponsive for
+10 seconds. It tries up to three automatic reloads in 60 seconds, then offers a **Reload** link.
 
 On macOS the packaged app registers a login item and starts hidden at login. Run `npm run package` in `desktop/`
 to build and ad-hoc sign the Apple Silicon app under `desktop/dist/`. The app uses the existing server when it is
@@ -1037,7 +1049,7 @@ After a change, run the tests below.
 ```bash
 cd app && npm ci && npx tsc --noEmit && npx vitest run   # type check and unit, component and server tests
 cd .. && bash bin/ab.test.sh                             # the CLI, against temp copies of the data files
-(cd desktop && npm ci && npm test)                       # the desktop badge, notifications and Go menu
+(cd desktop && npm ci && npm test)                       # desktop badge, menus and renderer recovery
 ```
 
 What the vitest files cover (`app/test/`):
@@ -1054,6 +1066,8 @@ What the vitest files cover (`app/test/`):
 | `middleware.test.ts`, `priority-route.test.ts`, `clear-route.test.ts` | The server routes and their host, origin and content checks. |
 | `live.test.ts`, `live-board.test.tsx` | The file watcher, SSE feed and live page updates. |
 | `tabs.test.tsx`, `tab-keys.test.ts`, `project.test.tsx` | Tab navigation, shortcuts and the project tab. |
+| `search.test.ts`, `search-navigation.test.tsx` | Search matching, shortcuts and opening each result type. |
+| `root-error-boundary.test.tsx` | Reload fallback when the page has a render error. |
 | `feed.test.ts`, `prs.test.ts`, `prs-feed-ui.test.tsx`, `prs-hot.test.tsx`, `hot-route.test.ts`, `link-guard.test.ts` | GitHub feed, PR grouping and details, HOT changes, and evidence link validation. |
 | `todo-ui.test.tsx`, `todo-route.test.ts`, `todos.test.ts`, `quickadd.test.ts` | To-do actions, priority sorting, completed items and quick add. |
 | `config.test.tsx`, `server-config.test.ts` | Assistant name, time zone, host and port settings. |

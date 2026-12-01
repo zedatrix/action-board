@@ -1,24 +1,9 @@
-import { githubUrl, type PrFeedItem, type PrReviewer } from "./feedTypes";
-import { reviewerName } from "./prFeed";
-
-const REVIEW_STATES = {
-  CHANGES_REQUESTED: { order: 0, label: "changes requested" },
-  REQUESTED: { order: 1, label: "review requested" },
-  COMMENTED: { order: 2, label: "commented" },
-  APPROVED: { order: 3, label: "approved" },
-  DISMISSED: { order: 4, label: "dismissed" },
-};
-
-function reviewerLine(r: PrReviewer): string {
-  const notes: string[] = [];
-  if (!r.on_head && r.commit) notes.push(`on older head ${r.commit}`);
-  if (r.requested && r.state !== "REQUESTED") notes.push("re-review requested");
-  return `${reviewerName(r.login)}: ${REVIEW_STATES[r.state].label}${notes.length ? ` (${notes.join(", ")})` : ""}`;
-}
+import { githubUrl, type PrFeedItem } from "./feedTypes";
+import { PR_REVIEW_STATES, reviewerLine } from "./prFeed";
 
 // GitHub text is escaped by React. The thread list is modeled on LiveLists.tsx in Agent Board (MIT).
 export function PrDetail({ pr, id }: { pr: PrFeedItem; id: string }) {
-  const reviewers = [...pr.reviewers].sort((a, b) => REVIEW_STATES[a.state].order - REVIEW_STATES[b.state].order);
+  const reviewers = [...pr.reviewers].sort((a, b) => PR_REVIEW_STATES[a.state].order - PR_REVIEW_STATES[b.state].order);
   const showThreads = pr.unresolved_count > 0 || pr.unresolved_more;
   const more = pr.unresolved_count - pr.unresolved.length;
   return (

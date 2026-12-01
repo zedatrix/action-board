@@ -1,7 +1,8 @@
 import type { Board, Choice, Decision } from "./data/types";
 import type { MessagePayload, TodoMessagePayload } from "./messages";
+import { wasReraised } from "./visibility";
 
-// App answers live in localStorage under this key until the board file records an answer for the decision.
+// App answers live here until the file answers or re-raises the decision.
 export const STORAGE_KEY = "action-board:app-answers";
 // Vite dev-server route (see vite.config.ts) that forwards the payload server-side when CORS blocks the browser.
 export const FALLBACK_PATH = "/__ab/webhook";
@@ -226,14 +227,13 @@ export function saveMessages(storage: KeyValueStorage, messages: AppMessages): v
   storage.setItem(MESSAGES_KEY, JSON.stringify(messages));
 }
 
-// Drops local entries the file has taken over: the file answered the decision, or the decision is gone
-// from the file and its webhook already went out.
+// A re-raise supersedes any local answer for the previous version. A missing card only drops delivered answers.
 export function reconcile(answers: AppAnswers, board: Board): AppAnswers {
   const byId = new Map(board.decisions.map((d) => [d.id, d]));
   const kept: AppAnswers = {};
   for (const [id, rec] of Object.entries(answers)) {
     const d = byId.get(id);
-    if (d?.answer) continue;
+    if (d && (d.answer || wasReraised(d, rec?.payload?.answered_at))) continue;
     if (!d && rec.status === "delivered") continue;
     kept[id] = rec;
   }
@@ -327,27 +327,32 @@ export function createDelivery(deps: DeliveryDeps) {
       onChange?.(recs);
     }
 
-    function update(id: string, fn: (rec: DeliveryRecord<P>) => DeliveryRecord<P>) {
+    function update(id: string, body: string, fn: (rec: DeliveryRecord<P>) => DeliveryRecord<P>) {
       const recs = load();
-      if (!recs[id]) return;
+      // A reply to an earlier version cannot update a replacement answer for the same decision.
+      if (JSON.stringify(recs[id]?.payload) !== body) return;
       write({ ...recs, [id]: fn(recs[id]) });
     }
 
     // Runs one delivery cycle for a stored record. Without a webhook URL it leaves the record pending.
     async function deliver(id: string): Promise<void> {
-      if (!deps.webhookUrl || inFlight.has(id)) return;
-      inFlight.add(id);
+      if (!deps.webhookUrl) return;
+      const initial = load()[id];
+      if (!initial || initial.status === "delivered") return;
+      const body = JSON.stringify(initial.payload);
+      if (inFlight.has(body)) return;
+      inFlight.add(body);
       try {
         for (let i = 0; i < delays.length; i++) {
           if (delays[i] > 0) await deps.sleep(delays[i]);
           const rec = load()[id];
-          if (!rec || rec.status === "delivered") return;
-          const { http, via } = await post(JSON.stringify(rec.payload));
+          if (!rec || rec.status === "delivered" || JSON.stringify(rec.payload) !== body) return;
+          const { http, via } = await post(body);
           const ok = http !== null && http >= 200 && http < 300;
           const last = i === delays.length - 1;
           const at = now().toISOString();
           let attempt = rec.attempts + 1;
-          update(id, (r) => {
+          update(id, body, (r) => {
             attempt = r.attempts + 1;
             return {
               ...r,
@@ -361,7 +366,7 @@ export function createDelivery(deps: DeliveryDeps) {
           if (ok) return;
         }
       } finally {
-        inFlight.delete(id);
+        inFlight.delete(body);
       }
     }
 
@@ -395,11 +400,16 @@ export function createDelivery(deps: DeliveryDeps) {
     return answers.deliver(payload.decision_id);
   }
 
-  // Drops answers the file has taken over, then retries everything still pending or failed.
-  async function deliverPending(board: Board): Promise<void> {
+  function pruneAnswers(board: Board): AppAnswers {
     const before = loadAnswers(deps.storage);
     const recs = reconcile(before, board);
     if (Object.keys(recs).length !== Object.keys(before).length) answers.write(recs);
+    return recs;
+  }
+
+  // Prune superseded answers before checking which deliveries can be retried.
+  async function deliverPending(board: Board): Promise<void> {
+    const recs = pruneAnswers(board);
     const due = Object.entries(recs).filter(([, r]) => r.status !== "delivered");
     await Promise.all(due.map(([id]) => answers.deliver(id)));
   }
@@ -443,5 +453,5 @@ export function createDelivery(deps: DeliveryDeps) {
   // "Not relevant anymore". Nothing is stored; the caller clears the card only when this is ok.
   const notRelevant = (payload: NotRelevantPayload): Promise<NotRelevantResult> => sendOnce(payload);
 
-  return { answer, clarify, notRelevant, deliver: answers.deliver, deliverPending, message, deliverMessage: messages.deliver, deliverPendingMessages };
+  return { answer, clarify, notRelevant, deliver: answers.deliver, pruneAnswers, deliverPending, message, deliverMessage: messages.deliver, deliverPendingMessages };
 }

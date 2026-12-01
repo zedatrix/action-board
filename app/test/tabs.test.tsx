@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Board } from "../src/data/types";
+import { feedOf, feedPr } from "./feed-pr";
 
 // A small board instead of the real board.ts; the Board tab only has to show it.
 vi.mock("../src/data/board", () => ({
@@ -16,13 +17,33 @@ vi.mock("../src/data/board", () => ({
         options: [{ id: "yes", label: "Yes" }],
         created_at: "2026-11-10T09:00:00.000Z",
       },
+      {
+        id: "archived",
+        card_ref: null,
+        question: "Question archived?",
+        what_happens_after: "Something happens.",
+        options: [{ id: "later", label: "Next Tuesday" }],
+        created_at: "2026-11-10T09:00:00.000Z",
+        answer: { answer: "later", answer_label: "Next Tuesday", answered_by: "chat", answered_at: "2026-11-10T10:00:00.000Z" },
+      },
     ],
     glance: { waiting: [], tickets: [] },
   } satisfies Board,
 }));
 
+vi.mock("../src/data/todos", () => {
+  const at = "2026-11-10T09:00:00.000Z";
+  const defaults = { priority: "medium", comments: [], created_at: at, updated_at: at };
+  return { todos: { updated_at: at, items: [
+    { ...defaults, id: "parent", name: "Plan migration" },
+    { ...defaults, id: "sub", name: "Verify cutover", parent_id: "parent" },
+    { ...defaults, id: "done", name: "Write rollout plan", done_at: at },
+  ] } };
+});
+
 beforeEach(() => {
   window.localStorage.clear();
+  vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
   window.history.replaceState(null, "", "/");
   vi.stubEnv("ACTION_BOARD_WEBHOOK_URL", "");
   vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("no network in tests"))));
@@ -31,6 +52,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 async function renderTabs() {
@@ -201,5 +223,87 @@ describe("Tabs", () => {
     expect(selected()).toEqual(["PRs"]);
     cleanup();
     expect(window.actionBoardTabs).toBeUndefined();
+  });
+
+  it.each([
+    { platform: "MacIntel", modifier: { metaKey: true } },
+    { platform: "Linux x86_64", modifier: { ctrlKey: true } },
+  ])("opens search from an editor and leaves native find available on $platform", async ({ platform, modifier }) => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
+    await renderTabs();
+    const editor = screen.getByRole("textbox", { name: "Your own answer" });
+    editor.focus();
+    expect(fireEvent.keyDown(editor, { key: "f", ...modifier })).toBe(true);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(fireEvent.keyDown(editor, { key: "k", ...modifier })).toBe(false);
+    const search = screen.getByRole("combobox", { name: "Search the board" });
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(editor);
+  });
+
+  it("selects and reveals a historical card from another tab, then follows a clicked project result", async () => {
+    await renderTabs();
+    fireEvent.click(tab("PRs"));
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const search = screen.getByRole("combobox", { name: "Search the board" });
+    fireEvent.change(search, { target: { value: "Question" } });
+    const archived = screen.getByRole("option", { name: /Decision history.*Question archived/ });
+    fireEvent.keyDown(search, { key: "ArrowUp" });
+    expect(archived.getAttribute("aria-selected")).toBe("true");
+    fireEvent.keyDown(search, { key: "ArrowDown" });
+    expect(archived.getAttribute("aria-selected")).toBe("false");
+    fireEvent.keyDown(search, { key: "ArrowDown" });
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(selected()).toEqual(["Board"]);
+    const card = document.querySelector<HTMLElement>('[data-search-id="decision:archived"]')!;
+    expect(card.closest("details")?.open).toBe(true);
+    expect(card.textContent).toContain("Answer: Next Tuesday");
+    await waitFor(() => expect(card.classList.contains("search-highlight")).toBe(true));
+    expect(document.activeElement).toBe(card);
+
+    act(() => window.actionBoardSearch!());
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "all milestones" } });
+    fireEvent.click(screen.getByRole("option", { name: /Website relaunch.*All milestones/ }));
+    expect(selected()).toEqual(["Website relaunch"]);
+    const totals = document.querySelector<HTMLElement>('[data-search-id="project-total"]')!;
+    await waitFor(() => expect(totals.classList.contains("search-highlight")).toBe(true));
+  });
+
+  it("reveals a child to-do and a completed to-do from search results", async () => {
+    await renderTabs();
+    fireEvent.click(tab("Website relaunch"));
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "cutover" } });
+    fireEvent.click(screen.getByRole("option", { name: /Board.*To-do.*Verify cutover/ }));
+    expect(selected()).toEqual(["Board"]);
+    expect(screen.getByRole("button", { name: "Verify cutover" }).getAttribute("aria-expanded")).toBe("true");
+    const subtask = document.querySelector('[data-search-id="todo:sub"]')!;
+    await waitFor(() => expect(subtask.classList.contains("search-highlight")).toBe(true));
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "rollout" } });
+    fireEvent.click(screen.getByRole("option", { name: /Done to-dos.*Write rollout plan/ }));
+    const done = document.querySelector('[data-search-id="todo:done"]')!;
+    expect(screen.getByRole("button", { name: "Done (1)" }).getAttribute("aria-expanded")).toBe("true");
+    await waitFor(() => expect(done.classList.contains("search-highlight")).toBe(true));
+  });
+
+  it("finds a PR loaded only in the GitHub feed and opens its review details", async () => {
+    const pr = feedPr(803, { unresolved_count: 1, unresolved: [{ author: "reviewer", path: "index.ts", body: "Validate the cutoff", url: "" }] });
+    vi.mocked(window.fetch).mockImplementation(async (url) => new Response(
+      String(url) === "/__ab/feed" ? JSON.stringify(feedOf([pr])) : null,
+      { status: String(url) === "/__ab/feed" ? 200 : 404 },
+    ));
+    await renderTabs();
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "#803 cutoff" } });
+    const result = await screen.findByRole("option", { name: /PRs.*Additional GitHub PRs.*PR 803/ });
+    fireEvent.click(result);
+    expect(selected()).toEqual(["PRs"]);
+    const row = screen.getByText("Validate the cutoff").closest(".row")!;
+    expect(row.closest("details")?.open).toBe(true);
+    await waitFor(() => expect(row.classList.contains("search-highlight")).toBe(true));
   });
 });

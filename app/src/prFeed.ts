@@ -117,3 +117,18 @@ export function labelTint(color: string): { backgroundColor: string; borderColor
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(color.slice(i, i + 2), 16));
   return { backgroundColor: `rgba(${r}, ${g}, ${b}, 0.18)`, borderColor: `rgba(${r}, ${g}, ${b}, 0.7)` };
 }
+
+export const PR_REVIEW_STATES = {
+  CHANGES_REQUESTED: { order: 0, label: "changes requested" },
+  REQUESTED: { order: 1, label: "review requested" },
+  COMMENTED: { order: 2, label: "commented" },
+  APPROVED: { order: 3, label: "approved" },
+  DISMISSED: { order: 4, label: "dismissed" },
+};
+
+export function reviewerLine(r: PrReviewer): string {
+  const notes: string[] = [];
+  if (!r.on_head && r.commit) notes.push(`on older head ${r.commit}`);
+  if (r.requested && r.state !== "REQUESTED") notes.push("re-review requested");
+  return `${reviewerName(r.login)}: ${PR_REVIEW_STATES[r.state].label}${notes.length ? ` (${notes.join(", ")})` : ""}`;
+}

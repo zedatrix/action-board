@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Board, Decision } from "../src/data/types";
 import {
   buildPayload,
@@ -54,10 +54,52 @@ const boardWith =(...decisions: Decision[]): Board => ({
   glance: { waiting: [], tickets: [] },
 });
 
+const reraised = {
+  ...decision,
+  id: "example-revised-card",
+  question: "Approve the updated plan?",
+  updated_at: "2026-11-27T19:11:47Z",
+};
+const previousAnswer = buildPayload(reraised, { custom: "Please clarify the next step" }, new Date("2026-11-27T19:11:26Z"));
+
 function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
 }
+
+describe("re-raised decisions", () => {
+  it("drops the delivered app answer from storage without posting it again", async () => {
+    const storage = memoryStorage();
+    const fetch = vi.fn(async () => new Response(null, { status: 200 }));
+    const delivery = createDelivery({ storage, fetch, webhookUrl: "/hook", fallbackUrl: "/proxy", sleep: async () => {}, report: () => {} });
+    await delivery.answer(previousAnswer);
+    expect(loadAnswers(storage)[reraised.id].status).toBe("delivered");
+    await delivery.deliverPending(boardWith(reraised));
+    expect(loadAnswers(storage)).toEqual({});
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not apply a response for an old version to the replacement answer", async () => {
+    const storage = memoryStorage();
+    const replies: ((response: Response) => void)[] = [];
+    const fetch = vi.fn(() => new Promise<Response>((resolve) => replies.push(resolve)));
+    const delivery = createDelivery({
+      storage, fetch, webhookUrl: "/hook", fallbackUrl: "/proxy", sleep: async () => {}, report: () => {}, delaysMs: [0],
+    });
+    const old = delivery.answer(previousAnswer);
+    await delivery.deliverPending(boardWith(reraised));
+    expect(loadAnswers(storage)).toEqual({});
+    const payload = buildPayload(reraised, "merge", new Date("2026-11-27T19:12:00Z"));
+    const replacement = delivery.answer(payload);
+    replies[0](new Response(null, { status: 200 }));
+    await old;
+    expect(loadAnswers(storage)[reraised.id]).toMatchObject({ payload, status: "pending", attempts: 0 });
+    replies[1](new Response(null, { status: 200 }));
+    await replacement;
+    expect(loadAnswers(storage)[reraised.id]).toMatchObject({ payload, status: "delivered", attempts: 1 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
 
 const receivers: { close: () => Promise<void> }[] = [];
 afterEach(async () => {
