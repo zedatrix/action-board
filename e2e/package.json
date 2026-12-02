@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "local": "node local-e2e.mjs"
+    "local": "node local-e2e.mjs",
+    "sections": "node section-check.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "puppeteer-core": "^24.43.1"

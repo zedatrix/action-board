@@ -1104,6 +1104,23 @@ node readme-shots.mjs                                               # starts an 
 running board. `project-shots.mjs` runs `project-refresh` on the real `project.ts` with the counts already in it and
 then restores it byte for byte. `readme-shots.mjs` starts a fresh sample-mode server with bundled sample data, write routes disabled and no GitHub requests. It captures the Board, the to-do panel, the PRs tab, and the project tab.
 
+### Live section data source smoke check
+
+With the board running, install the browser dependency with `npm ci --prefix e2e`, then run
+`node e2e/section-check.mjs [--url http://127.0.0.1:8085]` from the repo root. The URL defaults to
+`http://127.0.0.1:8085` and can also be set with `AB_URL`. Set `CHROME_PATH` if Chrome is installed
+in a different location.
+
+The check compares Needs you, To-do, hotfix, PR, and ticket source counts with the rows rendered
+in Chrome. It checks Linear and GitHub feed health and reports whether each settings key is set.
+The target board must serve `/__ab/settings`. If it serves `/__ab/hotfix-state`, hidden hotfix
+tickets are excluded. Payroll and Documents testable sections use their heading counts and are
+skipped when absent.
+
+The command prints one result per section and a pass/fail summary. Exit code `0` means all checks
+passed or were skipped, `1` means at least one section failed, and `2` means a required endpoint
+or the board page could not be read. Run the browser-free unit tests with `npm test --prefix e2e`.
+
 ## Security notes
 
 - The server binds to `127.0.0.1` only. Nothing is reachable from other machines.
