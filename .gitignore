@@ -37,3 +37,17 @@ desktop/.userdata/
 
 # Generated from the checked-in desktop icon source
 !desktop/icon/icon.png
+
+# Live board data stays local. Each file below is seeded from its committed
+# <name>.example.ts copy by scripts/seed-data.mjs (npm ci / npm run build).
+app/src/data/board.ts
+app/src/data/todos.ts
+app/src/data/project.ts
+app/src/data/crm.ts
+app/src/data/documents.ts
+app/src/data/documents-testable.ts
+app/src/data/payroll.ts
+app/src/data/payroll-testable.ts
+app/src/data/payroll-path.json
+app/src/data/projects/
+app/src/data/brachie-hotfixes.ts
