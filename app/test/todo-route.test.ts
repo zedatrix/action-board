@@ -118,10 +118,10 @@ async function refused(code: number, send: () => Promise<number | readonly [numb
 describe("POST /__ab/todo", () => {
   it("add: runs ab todo-add (quick parsed by ab) and replies with the stored to-do", async () => {
     const text = readFileSync(file, "utf8");
-    const t = await ok({ action: "add", quick: "call Fuchs Friday 3pm p1" });
-    expect(t).toMatchObject({ name: "call Fuchs Friday 3pm", priority: "urgent", comments: [] });
+    const t = await ok({ action: "add", quick: "call vendor Friday 3pm p1" });
+    expect(t).toMatchObject({ name: "call vendor Friday 3pm", priority: "urgent", comments: [] });
     expect(t).not.toHaveProperty("due");
-    expect(t.id).toMatch(/^call-fuchs-friday-3pm-[0-9a-f]{6}$/);
+    expect(t.id).toMatch(/^call-vendor-friday-3pm-[0-9a-f]{6}$/);
     expect(find(t.id)).toEqual(t);
     expect(read().items.map((x) => x.id)).toEqual(["lease", "old", t.id]);
     // The wrapper outside the markers is untouched; ab logged it next to the app.

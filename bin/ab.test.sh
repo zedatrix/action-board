@@ -196,7 +196,7 @@ done
 t 0 "details refusal says why"     bash -c "node '$AB' raise '$(dec t-bad '[{"label":"L","items":["x"],"extra":1}]')' 2>&1 | grep -q 'details\[0\] has unknown key extra'"
 t 0 "details refusals leave board.ts unchanged"  test "$(cksum < "$AB_FILE")" = "$SUM"
 # Plain words: context required, no vague question, title more than an id. Refusals exit 2 and leave board.ts alone.
-OLD='{"id":"rows5054-old","title":"ROWS-5054","link":"https://linear.app/rows/issue/ROWS-5054","question":"What should happen to the ticket?","what_happens_after":"Tyrol acts on your pick.","options":[{"id":"cancel","label":"Cancel"}],"blocking":false,'"$CHECKED"'}'
+OLD='{"id":"rows5054-old","title":"ROWS-5054","link":"https://linear.app/rows/issue/ROWS-5054","question":"What should happen to the ticket?","what_happens_after":"ExampleBot acts on your pick.","options":[{"id":"cancel","label":"Cancel"}],"blocking":false,'"$CHECKED"'}'
 GOODCTX='"context":"Ticket ROWS-5054 asks for a required asterisk on the Address field of the employee emergency contact form. Product (Example) says Address is optional, so the ticket asks for something product does not want."'
 withctx() { echo "$OLD" | sed "s/\"question\"/$GOODCTX,\"question\"/"; }
 SUM=$(cksum < "$AB_FILE")
@@ -1083,31 +1083,31 @@ dget() { node -e 'const s=require("fs").readFileSync(process.env.AB_TODOS_FILE,"
 td() { local c=$1; shift; node "$AB" "$c" "$@"; }
 derr() { local c=$1 j=$2 want=$3; node "$AB" "$c" "$j" 2>&1 | grep -qF "$want"; }
 TODAY=$(node -e 'const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));console.log(p.year+"-"+p.month+"-"+p.day)')
-t 0 "todo-add quick keeps date words"      td todo-add '{"id":"call-fuchs","quick":"call Fuchs Friday 3pm p1"}'
-t 0 "  ...stores the name and priority without a due" test "$(dget '[by("call-fuchs").name,by("call-fuchs").priority,"due" in by("call-fuchs")]')" = '["call Fuchs Friday 3pm","urgent",false]'
+t 0 "todo-add quick keeps date words"      td todo-add '{"id":"call-vendor","quick":"call vendor Friday 3pm p1"}'
+t 0 "  ...stores the name and priority without a due" test "$(dget '[by("call-vendor").name,by("call-vendor").priority,"due" in by("call-vendor")]')" = '["call vendor Friday 3pm","urgent",false]'
 t 0 "todo-add name without a date, from stdin" bash -c "echo '{\"id\":\"pay-rent\",\"name\":\"Pay rent\",\"priority\":\"low\"}' | node '$AB' todo-add | grep -q '\"id\":\"pay-rent\"'"
 t 0 "  ...stores no due"                   test "$(dget '"due" in by("pay-rent")')" = false
 t 0 "sets an optional legacy due date"     td todo-update '{"id":"pay-rent","due":{"date":"'"$TODAY"'"}}'
-t 0 "todo-add generates an id"             bash -c "node '$AB' todo-add '{\"name\":\"Find the lease PDF\",\"parent_id\":\"call-fuchs\"}' | grep -q '\"id\":\"find-the-lease-pdf-[0-9a-f]\{6\}\"'"
+t 0 "todo-add generates an id"             bash -c "node '$AB' todo-add '{\"name\":\"Find the lease PDF\",\"parent_id\":\"call-vendor\"}' | grep -q '\"id\":\"find-the-lease-pdf-[0-9a-f]\{6\}\"'"
 SUB=$(dget 't.items[2].id' | tr -d '"')
-t 0 "  ...stored as a subtask, default medium"  test "$(dget '[t.items[2].parent_id,t.items[2].priority,t.items.length]')" = '["call-fuchs","medium",3]'
-t 0 "todo-update fields"                   td todo-update '{"id":"call-fuchs","description":"Ask about the lease","priority":"high","due":{"date":"2026-12-01","time":"09:30"}}'
-t 0 "  ...stored, created_at kept"         test "$(dget '[by("call-fuchs").description,by("call-fuchs").priority,by("call-fuchs").due.time,by("call-fuchs").updated_at>=by("call-fuchs").created_at]')" = '["Ask about the lease","high","09:30",true]'
-t 0 "todo-update null clears due and description"  td todo-update '{"id":"call-fuchs","due":null,"description":null}'
-t 0 "  ...cleared"                         test "$(dget '["due" in by("call-fuchs"),"description" in by("call-fuchs")]')" = '[false,false]'
-t 0 "todo-comment with --author"           bash -c "node '$AB' todo-comment '{\"id\":\"call-fuchs\",\"text\":\" Left a voicemail \"}' --author Six | grep -q '\"text\":\"Left a voicemail\",\"author\":\"Six\"'"
-t 0 "todo-comment defaults to bot"         bash -c "node '$AB' todo-comment '{\"id\":\"call-fuchs\",\"text\":\"Second\"}' | grep -q '\"author\":\"bot\"'"
-t 0 "  ...two comments in order"           test "$(dget 'by("call-fuchs").comments.map(c=>c.author)')" = '["Six","bot"]'
+t 0 "  ...stored as a subtask, default medium"  test "$(dget '[t.items[2].parent_id,t.items[2].priority,t.items.length]')" = '["call-vendor","medium",3]'
+t 0 "todo-update fields"                   td todo-update '{"id":"call-vendor","description":"Ask about the lease","priority":"high","due":{"date":"2026-12-01","time":"09:30"}}'
+t 0 "  ...stored, created_at kept"         test "$(dget '[by("call-vendor").description,by("call-vendor").priority,by("call-vendor").due.time,by("call-vendor").updated_at>=by("call-vendor").created_at]')" = '["Ask about the lease","high","09:30",true]'
+t 0 "todo-update null clears due and description"  td todo-update '{"id":"call-vendor","due":null,"description":null}'
+t 0 "  ...cleared"                         test "$(dget '["due" in by("call-vendor"),"description" in by("call-vendor")]')" = '[false,false]'
+t 0 "todo-comment with --author"           bash -c "node '$AB' todo-comment '{\"id\":\"call-vendor\",\"text\":\" Left a voicemail \"}' --author Six | grep -q '\"text\":\"Left a voicemail\",\"author\":\"Six\"'"
+t 0 "todo-comment defaults to bot"         bash -c "node '$AB' todo-comment '{\"id\":\"call-vendor\",\"text\":\"Second\"}' | grep -q '\"author\":\"bot\"'"
+t 0 "  ...two comments in order"           test "$(dget 'by("call-vendor").comments.map(c=>c.author)')" = '["Six","bot"]'
 t 0 "todo-list --view today has the to-do due today"  bash -c "node '$AB' todo-list --view today | grep -q '\"id\":\"pay-rent\"'"
-t 0 "todo-list --view upcoming lists the undated one"  bash -c "node '$AB' todo-list --view upcoming | grep -q '\"id\":\"call-fuchs\"'"
+t 0 "todo-list --view upcoming lists the undated one"  bash -c "node '$AB' todo-list --view upcoming | grep -q '\"id\":\"call-vendor\"'"
 t 0 "todo-list (all) lists every item"     test "$(node "$AB" todo-list | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).length)')" = 3
-t 0 "todo-done"                            bash -c "node '$AB' todo-done '{\"id\":\"call-fuchs\"}' | grep -q '\"status\":\"done\"'"
-t 0 "  ...subtask left open"               test "$(dget '["done_at" in by("call-fuchs"),"done_at" in t.items[2]]')" = '[true,false]'
-t 0 "todo-done again is a no-op"           bash -c "node '$AB' todo-done '{\"id\":\"call-fuchs\"}' | grep -q '\"status\":\"already-done\"'"
-t 0 "todo-list --view done has it"         bash -c "node '$AB' todo-list --view done | grep -q '\"id\":\"call-fuchs\"'"
-t 0 "todo-reopen"                          bash -c "node '$AB' todo-reopen '{\"id\":\"call-fuchs\"}' | grep -q '\"status\":\"reopened\"'"
-t 0 "  ...done_at gone"                    test "$(dget '"done_at" in by("call-fuchs")')" = false
-t 0 "todo-reopen again is a no-op"         bash -c "node '$AB' todo-reopen '{\"id\":\"call-fuchs\"}' | grep -q '\"status\":\"already-open\"'"
+t 0 "todo-done"                            bash -c "node '$AB' todo-done '{\"id\":\"call-vendor\"}' | grep -q '\"status\":\"done\"'"
+t 0 "  ...subtask left open"               test "$(dget '["done_at" in by("call-vendor"),"done_at" in t.items[2]]')" = '[true,false]'
+t 0 "todo-done again is a no-op"           bash -c "node '$AB' todo-done '{\"id\":\"call-vendor\"}' | grep -q '\"status\":\"already-done\"'"
+t 0 "todo-list --view done has it"         bash -c "node '$AB' todo-list --view done | grep -q '\"id\":\"call-vendor\"'"
+t 0 "todo-reopen"                          bash -c "node '$AB' todo-reopen '{\"id\":\"call-vendor\"}' | grep -q '\"status\":\"reopened\"'"
+t 0 "  ...done_at gone"                    test "$(dget '"done_at" in by("call-vendor")')" = false
+t 0 "todo-reopen again is a no-op"         bash -c "node '$AB' todo-reopen '{\"id\":\"call-vendor\"}' | grep -q '\"status\":\"already-open\"'"
 t 0 "todo commands are logged"             bash -c "for op in todo-add todo-update todo-comment todo-done todo-reopen; do grep -q '\"op\":\"'\$op'\"' '$T/app/.ab-log.jsonl' || exit 1; done"
 DSUM=$(cksum < "$AB_TODOS_FILE")
 t 2 "todo-add quick with no name refused"  td todo-add '{"quick":"p1"}'
@@ -1125,20 +1125,20 @@ t 0 "  ...says why"                        derr todo-add '{"name":"x","labels":[
 t 2 "todo-add unknown parent refused"      td todo-add '{"name":"x","parent_id":"nope"}'
 t 2 "todo-add subtask of a subtask refused"  td todo-add '{"name":"x","parent_id":"'"$SUB"'"}'
 t 0 "  ...says why"                        derr todo-add '{"name":"x","parent_id":"'"$SUB"'"}' 'is a subtask itself; subtasks go one level deep'
-t 2 "todo-add duplicate id refused"        td todo-add '{"id":"call-fuchs","name":"x"}'
+t 2 "todo-add duplicate id refused"        td todo-add '{"id":"call-vendor","name":"x"}'
 t 2 "todo-add bad JSON refused"            td todo-add '{"name":}'
-t 2 "todo-update nothing to change refused"  td todo-update '{"id":"call-fuchs"}'
-t 2 "todo-update own parent refused"       td todo-update '{"id":"call-fuchs","parent_id":"call-fuchs"}'
-t 2 "todo-update parent with subtasks cannot become a subtask"  td todo-update '{"id":"call-fuchs","parent_id":"pay-rent"}'
+t 2 "todo-update nothing to change refused"  td todo-update '{"id":"call-vendor"}'
+t 2 "todo-update own parent refused"       td todo-update '{"id":"call-vendor","parent_id":"call-vendor"}'
+t 2 "todo-update parent with subtasks cannot become a subtask"  td todo-update '{"id":"call-vendor","parent_id":"pay-rent"}'
 t 5 "todo-update unknown id"               td todo-update '{"id":"nope","name":"x"}'
 t 0 "  ...says why"                        bash -c "node '$AB' todo-update '{\"id\":\"nope\",\"name\":\"x\"}' 2>&1 | grep -qF 'ab: todo-update: no to-do nope'"
-t 2 "todo-comment blank text refused"      td todo-comment '{"id":"call-fuchs","text":" "}'
-t 2 "todo-comment 4001-char text refused"  td todo-comment '{"id":"call-fuchs","text":"'"$(printf 'a%.0s' $(seq 4001))"'"}'
-t 2 "todo-comment author twice refused"    td todo-comment '{"id":"call-fuchs","text":"x","author":"Six"}' --author Six
+t 2 "todo-comment blank text refused"      td todo-comment '{"id":"call-vendor","text":" "}'
+t 2 "todo-comment 4001-char text refused"  td todo-comment '{"id":"call-vendor","text":"'"$(printf 'a%.0s' $(seq 4001))"'"}'
+t 2 "todo-comment author twice refused"    td todo-comment '{"id":"call-vendor","text":"x","author":"Six"}' --author Six
 t 5 "todo-comment unknown id"              td todo-comment '{"id":"nope","text":"x"}'
 t 5 "todo-done unknown id"                 td todo-done '{"id":"nope"}'
 t 2 "todo-done without id refused"         td todo-done '{}'
-t 2 "todo-done bare id refused"            td todo-done call-fuchs
+t 2 "todo-done bare id refused"            td todo-done call-vendor
 t 5 "todo-reopen unknown id"               td todo-reopen '{"id":"nope"}'
 t 2 "todo-list bad view refused"           td todo-list --view week
 t 0 "todo refusals leave todos.ts unchanged"  test "$(cksum < "$AB_TODOS_FILE")" = "$DSUM"
@@ -1152,7 +1152,7 @@ t 2 "todo-list on todos.ts without markers refused"  td todo-list
 t 1 "check flags todos.ts without markers" node "$AB" check
 t 0 "  ...names it"                        bash -c "node '$AB' check | grep -qF 'todos file needs exactly one TODOS-JSON-START'"
 rm "$AB_TODOS_FILE"
-t 2 "todo-done with no todos.ts refused"   td todo-done '{"id":"call-fuchs"}'
+t 2 "todo-done with no todos.ts refused"   td todo-done '{"id":"call-vendor"}'
 t 0 "check does not need a todos.ts"       node "$AB" check
 cp "$T/todos.good" "$AB_TODOS_FILE"
 # Link guard on raise: github.com / linear.app links must be the exact PR / issue URL, and match a bare card_ref.
@@ -1210,10 +1210,10 @@ const pull = (number, repo = "rows-backend") => `https://github.com/ROWSHR/${rep
 const link = pull(1800);
 const card = {
   id: "law-q-download",
-  title: "Allen review: download PR 1800 nit",
-  context: "Allen wants a constant for the download name.",
-  question: "Should Tyrol fix the download name nit?",
-  what_happens_after: "Tyrol applies the chosen fix.",
+  title: "ExampleUser review: download PR 1800 nit",
+  context: "ExampleUser wants a constant for the download name.",
+  question: "Should ExampleBot fix the download name nit?",
+  what_happens_after: "ExampleBot applies the chosen fix.",
   options: [{ id: "fix", label: "Fix the nit" }],
   blocking: false,
   checked_against: ["plans/test.md"],
@@ -1239,12 +1239,12 @@ function allow(payload) {
 deny(card, /card names PR 1800/);
 allow({ ...card, link });
 deny(card, /card names PR 1800/); // Re-raise requires evidence in its own payload.
-allow({ ...card, context: `Allen wants a constant for the download name (${link}).` });
-allow({ ...card, title: "Allen review: download nit", context: `Allen reviewed the changes to the download name at ${link}.` });
+allow({ ...card, context: `ExampleUser wants a constant for the download name (${link}).` });
+allow({ ...card, title: "ExampleUser review: download nit", context: `ExampleUser reviewed the changes to the download name at ${link}.` });
 deny({ ...card, link: pull(2003) }, /card names PR 1800/);
 deny({ ...card, link: "invalid-url" }, /link must be a PR or issue URL/);
 deny({ ...card, link: `http://github.com/ROWSHR/rows-backend/pull/1800` }, /must use https/);
-deny({ ...card, context: `Allen reviewed the changes at http://github.com/ROWSHR/rows-backend/pull/1800.` }, /context must be a GitHub PR URL/);
+deny({ ...card, context: `ExampleUser reviewed the changes at http://github.com/ROWSHR/rows-backend/pull/1800.` }, /context must be a GitHub PR URL/);
 allow({ ...card, title: "Check UTF-8, ISO-8601 and COVID-19 examples", context: "Include SHA-256 and X-12 in the download examples." });
 for (const spelling of ["#1800", "ROWS-BACKEND#1800", "PR #1800", "pr1800", "Pull 1800"]) {
   const payload = { ...card, title: `Fix the download nit in ${spelling}` };
@@ -1398,7 +1398,7 @@ const original = { ...card, id: "cover-custom", link: pull(2262),
   title: "Runner workspace permissions", question: "Change runner workspace ownership?" };
 assert.equal("supersedes" in allow(original), false);
 const corrected = { ...original, id: "cover-corrected", supersedes: original.id,
-  title: "Organization runner workspace permissions", question: "Can Tyrol change runner workspace ownership on the organization runner?" };
+  title: "Organization runner workspace permissions", question: "Can ExampleBot change runner workspace ownership on the organization runner?" };
 refuse(corrected, 4, ["refusing: supersedes cover-custom was not answered with a custom correction"], noGh);
 const correction = run(["answer", original.id, "--custom", "Name the runner.", "--by", "app"], noGh);
 assert.equal(correction.status, 0, correction.stderr);
@@ -1430,7 +1430,7 @@ assert.equal(readFileSync(log, "utf8").match(/^pr list /gm).length, 1);
 assert.equal(board(), before);
 JS
 
-# Replay the real Dec 10 false positive: be2363-resolve-ethan-comment-1210 (may Simon resolve Ethan's wording comment and merge)
+# Replay the real Dec 10 false positive: be2363-resolve-ethan-comment-1210 (may ExampleBot resolve Ethan's wording comment and merge)
 # was refused as covered by be2363-dev-first-waive-1210 (waive the dev-first order) only because both name rows-backend #2363.
 t 0 "replay: a different question on the same PR is raised, the same question reworded is refused (be2363)" node - "$AB" <<'JS'
 const assert = require("node:assert/strict");
@@ -1442,24 +1442,24 @@ const [A, Z] = ["/* BOARD-JSON-START */", "/* BOARD-JSON-END */"];
 const pr = "https://github.com/ROWSHR/rows-backend/pull/2363";
 const waive = {
   id: "be2363-dev-first-waive-1210", title: "Payroll CI job timeouts before dev?",
-  context: "Simon's PR adds a time cap to the payroll test jobs so hung runs stop instead of blocking the queue. Cally failed it only because its ticket says the same cap lands on dev first, and that dev change is Allen's own PR, still a draft that no bot touches.",
-  question: "Let the payroll test job cap merge before Allen's dev cap?",
-  what_happens_after: "Waive: Cally re-gates the payroll PR without the dev-first rule and it merges once CI and the gate are clean; Allen's dev PR lands whenever he finishes. Wait: the payroll PR sits until Allen's dev PR merges.",
-  options: [{ id: "waive", label: "Waive it, cap payroll jobs now" }, { id: "wait", label: "Wait for Allen's dev cap first" }],
+  context: "ExampleBot's PR adds a time cap to the payroll test jobs so hung runs stop instead of blocking the queue. Cally failed it only because its ticket says the same cap lands on dev first, and that dev change is ExampleUser's own PR, still a draft that no bot touches.",
+  question: "Let the payroll test job cap merge before ExampleUser's dev cap?",
+  what_happens_after: "Waive: Cally re-gates the payroll PR without the dev-first rule and it merges once CI and the gate are clean; ExampleUser's dev PR lands whenever they finish. Wait: the payroll PR sits until ExampleUser's dev PR merges.",
+  options: [{ id: "waive", label: "Waive it, cap payroll jobs now" }, { id: "wait", label: "Wait for ExampleUser's dev cap first" }],
   blocking: true, blocks: "rows-backend 2363 payroll test job timeouts (ROWS-6672)", link: pr,
   checked_against: ["Cally FAIL review 6287106193 on rows-backend 2363 at 3ed7340: dev cap must land first", "ROWS-6672 ticket order: dev cap first",
-    "rows-backend 2359 is Allen's draft, no fleet writer", "Simon 2:53 PM: PR body fix done"],
+    "rows-backend 2359 is ExampleUser's draft, no fleet writer", "ExampleBot 2:53 PM: PR body fix done"],
   card_ref: pr, priority: "high", created_at: "2026-12-10T19:53:46.675Z", updated_at: "2026-12-10T20:02:56.943Z",
   answer: { answer: "waive", answer_label: "Waive it, cap payroll jobs now", answered_by: "app", answered_at: "2026-12-10T20:02:47.440Z" },
 };
 const resolve = {
   id: "be2363-resolve-ethan-comment-1210", title: "Your open comment holds the payroll job caps merge",
-  context: "Your review comment on the payroll test job timeouts PR (https://github.com/ROWSHR/rows-backend/pull/2363) asked for one wording fix, which Simon made and replied to. Cally passed and Allen approved, but bots may not resolve a human's comment, so it waits on you.",
-  question: "Should Simon resolve your wording comment on the payroll test job timeouts PR and merge?",
-  what_happens_after: "Simon resolves the thread, merges into payroll with --match-head-commit, sets ROWS-6672 Done and watches the first capped hung job.",
-  options: [{ id: "resolve", label: "Resolve it, Simon merges" }, { id: "self", label: "I will resolve it on GitHub myself" }],
+  context: "Your review comment on the payroll test job timeouts PR (https://github.com/ROWSHR/rows-backend/pull/2363) asked for one wording fix, which ExampleBot made and replied to. Cally passed and ExampleUser approved, but bots may not resolve a human's comment, so it waits on you.",
+  question: "Should ExampleBot resolve your wording comment on the payroll test job timeouts PR and merge?",
+  what_happens_after: "ExampleBot resolves the thread, merges into payroll with --match-head-commit, sets ROWS-6672 Done and watches the first capped hung job.",
+  options: [{ id: "resolve", label: "Resolve it, ExampleBot merges" }, { id: "self", label: "I will resolve it on GitHub myself" }],
   blocking: true, blocks: "Merge of the payroll test timeouts PR, rows-backend #2363, into payroll",
-  checked_against: ["Simon's report of thread PRRT_kwDONqQh287CHdWm", "Cally PASS at 84a15ee", "Allen approval at 84a15ee"], link: pr,
+  checked_against: ["ExampleBot's report of thread PRRT_kwDONqQh287CHdWm", "Cally PASS at 84a15ee", "ExampleUser approval at 84a15ee"], link: pr,
 };
 try {
   const b = JSON.parse(saved.split(A)[1].split(Z)[0]);
@@ -1470,9 +1470,9 @@ try {
   const covered = /refusing: .* is a duplicate of answered_card be2363-dev-first-waive-1210 \(same ask, answered: /;
   for (const dup of [
     { ...ask, id: "be2363-dev-first-waive-again-1210" },
-    { ...ask, id: "be2363-dev-first-reworded-1210", title: "Payroll test job cap ahead of Allen's dev cap?",
-      question: "Waive the dev-first order so the payroll test job cap merges before Allen's dev cap?",
-      options: [{ id: "waive", label: "Waive dev-first, merge payroll cap now" }, { id: "wait", label: "Hold for Allen's dev cap" }] },
+    { ...ask, id: "be2363-dev-first-reworded-1210", title: "Payroll test job cap ahead of ExampleUser's dev cap?",
+      question: "Waive the dev-first order so the payroll test job cap merges before ExampleUser's dev cap?",
+      options: [{ id: "waive", label: "Waive dev-first, merge payroll cap now" }, { id: "wait", label: "Hold for ExampleUser's dev cap" }] },
   ]) {
     const r = raise(dup);
     assert.equal(r.status, 4, dup.id + ": " + r.stderr);
@@ -1486,8 +1486,8 @@ try {
 }
 JS
 
-# Replay the real Dec 10 false positive: flaky-timeout-scale-2400-1210 (merge Anders's flaky-check timeout PR rows-backend #2400)
-# was refused as covered by "PR .../2186 is OPEN" only because its blocks named #2186's ticket (ROWS-5623).
+# Replay the real Dec 10 false positive: flaky-timeout-scale-2400-1210 (merge the example timeout PR rows-backend #2400)
+# was refused as covered by "PR .../2186 is OPEN" only because its blocks named #2186's ticket (ROWS-9999).
 t 0 "replay: a PR card is not covered by an open PR it only unblocks; true duplicates still exit 4 (2400)" node - "$AB" <<'JS'
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
@@ -1497,16 +1497,16 @@ const file = process.env.AB_FILE, saved = readFileSync(file, "utf8");
 const [A, Z] = ["/* BOARD-JSON-START */", "/* BOARD-JSON-END */"];
 const pull = (n) => "https://github.com/ROWSHR/rows-backend/pull/" + n;
 const list = JSON.stringify([
-  { number: 2186, title: "ROWS-5623: Payroll BE-24e: Submit a payroll: check the gates and queue the close", state: "OPEN", createdAt: "2026-12-03T01:00:50Z", url: pull(2186) },
+  { number: 2186, title: "ROWS-9999: Payroll BE-24e: Submit a payroll: check the gates and queue the close", state: "OPEN", createdAt: "2026-12-03T01:00:50Z", url: pull(2186) },
   { number: 2400, title: "Scale the NCS flaky test check timeout with the number of modified test files", state: "OPEN", createdAt: "2026-12-11T00:27:37Z", url: pull(2400) },
 ]);
 const card = {
-  id: "flaky-timeout-scale-2400-1210", title: "Merge Anders's flaky test check timeout fix?",
-  context: "Anders's workflow PR scales the NCS flaky test check timeout with the number of modified test files (10 + 3 per file, 45 to 120 minutes). It is a .github change, so it needs your words to merge. Ticket: https://linear.app/rows/issue/ROWS-5623",
-  question: "Should Anders's flaky check timeout PR, rows-backend #2400, merge into payroll?",
-  what_happens_after: "Merge: Anders merges after Cally PASS and Allen's review, and #2186 picks it up when payroll merges into its branch. Hold: #2186 stays stuck on the 45-minute cap.",
+  id: "flaky-timeout-scale-2400-1210", title: "Merge the example timeout fix?",
+  context: "The example workflow PR scales the NCS flaky test check timeout with the number of modified test files (10 + 3 per file, 45 to 120 minutes). It is a .github change, so it needs your words to merge. Ticket: https://linear.app/rows/issue/ROWS-9999",
+  question: "Should the example flaky check timeout PR, rows-backend #2400, merge into payroll?",
+  what_happens_after: "Merge: the author merges after Cally PASS and ExampleUser's review, and #2186 picks it up when payroll merges into its branch. Hold: #2186 stays stuck on the 45-minute cap.",
   options: [{ id: "merge", label: "Merge it" }, { id: "hold", label: "Hold" }],
-  blocking: true, blocks: "Submit a payroll gates PR, rows-backend #2186 (ROWS-5623): its Flaky Test Check times out at 45 minutes",
+  blocking: true, blocks: "Submit a payroll gates PR, rows-backend #2186 (ROWS-9999): its Flaky Test Check times out at 45 minutes",
   checked_against: ["rows-backend #2400 head 68f7a93a", "rows-backend #2186 Flaky Test Check run 48658140475", "withdrawn #2186 flaky-limit card 4:13 PM"],
   link: pull(2400),
 };
@@ -1517,15 +1517,15 @@ const empty = () => {
   writeFileSync(file, saved.split(A)[0] + A + "\n" + JSON.stringify(b, null, 2) + "\n" + Z + saved.split(Z)[1]);
 };
 try {
-  // The ticket in the ask too (Anders linked ROWS-5623): #2186 is still only the PR this card unblocks.
+  // The ticket in the ask too (the card links ROWS-9999): #2186 is still only the PR this card unblocks.
   empty();
-  const r0 = raise({ ...card, question: card.question + " The fix unblocks ROWS-5623." });
+  const r0 = raise({ ...card, question: card.question + " The fix unblocks ROWS-9999." });
   assert.equal(r0.status, 0, r0.stderr);
   empty();
   const r = raise(card);
   assert.equal(r.status, 0, r.stderr);
   // True duplicates still refuse: a reworded re-raise on the same subject PR while the card is open...
-  const dup = raise({ ...card, id: "flaky-timeout-scale-2400-again-1210", title: "Merge Anders's flaky check timeout fix?" });
+  const dup = raise({ ...card, id: "flaky-timeout-scale-2400-again-1210", title: "Merge the timeout fix?" });
   assert.equal(dup.status, 4, dup.stderr);
   assert.match(dup.stderr, /duplicate of open_card flaky-timeout-scale-2400-1210 \(same ask\)/);
   // ...the same id once answered...
@@ -1543,7 +1543,7 @@ try {
 }
 JS
 
-# Replay the real Dec 10 false positive: pr2189-resolve-ethan-threads-1210 (may Simon resolve Ethan's threads on open #2189)
+# Replay the real Dec 10 false positive: pr2189-resolve-ethan-threads-1210 (may ExampleBot resolve Ethan's threads on open #2189)
 # had to link merged sibling #2188 (law q: the context names it) and was refused as "covered: PR #2188 is MERGED".
 t 0 "replay: a merged PR named only in the text does not cover; since BD-12 a merged subject or blocks PR does not either (2189)" node - "$AB" <<'JS'
 const assert = require("node:assert/strict");
@@ -1555,12 +1555,12 @@ const [A, Z] = ["/* BOARD-JSON-START */", "/* BOARD-JSON-END */"];
 const pull = (n) => "https://github.com/ROWSHR/rows-backend/pull/" + n;
 const card = {
   id: "pr2189-resolve-ethan-threads-1210", title: "Your two review threads hold the payroll PR",
-  context: "Simon answered both of your review threads on the payroll PR (" + pull(2189) + "). Its sibling " + pull(2188) + " already merged. Bots may not resolve a human's thread, so it waits on you.",
-  question: "May Simon resolve your two review threads on rows-backend #2189?",
-  what_happens_after: "Resolve: Simon resolves both threads and the PR goes on to merge. Self: you resolve them on GitHub.",
-  options: [{ id: "resolve", label: "Simon resolves them" }, { id: "self", label: "I will resolve them myself" }],
+  context: "ExampleBot answered both of your review threads on the payroll PR (" + pull(2189) + "). Its sibling " + pull(2188) + " already merged. Bots may not resolve a human's thread, so it waits on you.",
+  question: "May ExampleBot resolve your two review threads on rows-backend #2189?",
+  what_happens_after: "Resolve: ExampleBot resolves both threads and the PR goes on to merge. Self: you resolve them on GitHub.",
+  options: [{ id: "resolve", label: "ExampleBot resolves them" }, { id: "self", label: "I will resolve them myself" }],
   blocking: true, blocks: "Merge of the payroll PR, rows-backend #2189",
-  checked_against: ["Simon's thread replies on #2189", "#2188 merged"], link: pull(2189),
+  checked_against: ["ExampleBot's thread replies on #2189", "#2188 merged"], link: pull(2189),
 };
 const raise = (d, env = {}) => spawnSync(process.execPath, [ab, "raise", JSON.stringify(d)],
   { encoding: "utf8", env: { ...process.env, FAKE_GH_LIST: "[]", FAKE_GH_MERGED: "2188", ...env } });
@@ -1646,9 +1646,9 @@ try {
   assert.equal(r.status, 4, r.stderr);
   r = raise(card(), { FAKE_GH_THREADS: gql([resolvedHand]) });
   assert.equal(r.status, 0, r.stderr);
-  // Allowed: a hand-written zedatrix thread (Ethan, no signature), Yehuda, any other human, or a fleet signature on another login.
-  for (const open of [[thread("zedatrix", HAND)], [fleet[0], thread("zedatrix", HAND, 9)], [fleet[0], thread("YehudaGoldschein", "nit: rename this")],
-                      [thread("allenmabraham", CALLY)], [thread("zedatrix", "posted by Simon, Ethan's payroll bot, thanks")]]) {
+  // Allowed: a hand-written zedatrix thread (Ethan, no signature), example-user-4, any other human, or a fleet signature on another login.
+  for (const open of [[thread("zedatrix", HAND)], [fleet[0], thread("zedatrix", HAND, 9)], [fleet[0], thread("example-user-4", "nit: rename this")],
+                      [thread("example-user-1", CALLY)], [thread("zedatrix", "posted by Simon, Ethan's payroll bot, thanks")]]) {
     empty();
     r = raise(card(), { FAKE_GH_THREADS: gql(open) });
     assert.equal(r.status, 0, JSON.stringify(open) + r.stderr);
@@ -1807,10 +1807,10 @@ const real = {
   id: "pbj-codes-master-hotfix-1214", title: "PBJ codes hotfix has no master PR",
   context: "The PBJ codes hotfix that aligns with the CMS job title list went to release, but its master pick was skipped because it conflicts. It depends on the PBJ list stable ordering fix, which reached release through the cut but is not on master.",
   question: "How should the PBJ codes fix reach master?",
-  what_happens_after: "Option 1: Tyrol opens one master hotfix with two exact cherry-picks in dev order, ordering fix first, and links all PRs on the ticket. Option 2: nothing is pushed; both reach master with the release-v0.1.14 cut.",
+  what_happens_after: "Option 1: ExampleBot opens one master hotfix with two exact cherry-picks in dev order, ordering fix first, and links all PRs on the ticket. Option 2: nothing is pushed; both reach master with the release-v0.1.14 cut.",
   options: [{ id: "two-picks", label: "Master hotfix now with both cherry-picks" }, { id: "wait-cut", label: "Wait for the release cut to carry both" }],
   blocking: true, blocks: "Master hotfix for the PBJ codes fix (ROWS-6071)",
-  checked_against: ["Tyrol 4:14 PM search and dry run", "Hotfix and Release Branch Process doc", "Ethan 12:06 PM no master push without his go"],
+  checked_against: ["ExampleBot 4:14 PM search and dry run", "Hotfix and Release Branch Process doc", "Ethan 12:06 PM no master push without his go"],
   link: "https://linear.app/rows/issue/ROWS-6071", card_ref: "https://linear.app/rows/issue/ROWS-6071",
 };
 const ticket = {

@@ -1,9 +1,9 @@
 [
   {
-    "id": "allen-reviews-1800",
-    "title": "Allen review: download PR 1800 nit",
-    "context": "Allen wants a constant for download_name. Fixing it clears three approvals.",
-    "question": "Should Tyrol fix the download_name nit on the download PR?",
+    "id": "example-reviews-1800",
+    "title": "ExampleUser review: download PR 1800 nit",
+    "context": "ExampleUser wants a constant for download_name. Fixing it clears three approvals.",
+    "question": "Should ExampleBot fix the download_name nit on the download PR?",
     "what_happens_after": "Leave means the download PR merges once approvals are complete.",
     "options": [
       {
@@ -28,11 +28,11 @@
     }
   },
   {
-    "id": "allen-reviews-2003",
-    "title": "Allen review: field selection PR 2003",
-    "context": "Allen approved with two real bugs: the 255 limit fits about 17 fields, and employees page links drop the field selection.",
-    "question": "Should Tyrol push the field selection PR fixes and file the toArray follow-up ticket?",
-    "what_happens_after": "Tyrol pushes one fix, files the ticket, and re-requests Allen.",
+    "id": "example-reviews-2003",
+    "title": "ExampleUser review: field selection PR 2003",
+    "context": "ExampleUser approved with two real bugs: the 255 limit fits about 17 fields, and employees page links drop the field selection.",
+    "question": "Should ExampleBot push the field selection PR fixes and file the toArray follow-up ticket?",
+    "what_happens_after": "ExampleBot pushes one fix, files the ticket, and re-requests ExampleUser.",
     "options": [
       {
         "id": "yes",
@@ -55,11 +55,11 @@
     }
   },
   {
-    "id": "allen-reviews-2023",
-    "title": "Allen review: feature-map docs PR 2023",
-    "context": "Allen approved with two wording notes in the feature map doc.",
-    "question": "Should Tyrol fix the two feature-map wording notes?",
-    "what_happens_after": "Tyrol pushes one docs fix and re-requests Allen.",
+    "id": "example-reviews-2023",
+    "title": "ExampleUser review: feature-map docs PR 2023",
+    "context": "ExampleUser approved with two wording notes in the feature map doc.",
+    "question": "Should ExampleBot fix the two feature-map wording notes?",
+    "what_happens_after": "ExampleBot pushes one docs fix and re-requests ExampleUser.",
     "options": [
       {
         "id": "yes",
@@ -82,11 +82,11 @@
     }
   },
   {
-    "id": "allen-reviews-1966",
-    "title": "Allen review: department PR 1966 testing step",
+    "id": "example-reviews-1966",
+    "title": "ExampleUser review: department PR 1966 testing step",
     "context": "Testing Step 10 in the department PR description cannot be run as written.",
-    "question": "Should Tyrol make one edit to the department PR description to fix Testing Step 10?",
-    "what_happens_after": "Tyrol edits that one step and nothing else.",
+    "question": "Should ExampleBot make one edit to the department PR description to fix Testing Step 10?",
+    "what_happens_after": "ExampleBot edits that one step and nothing else.",
     "options": [
       {
         "id": "yes",

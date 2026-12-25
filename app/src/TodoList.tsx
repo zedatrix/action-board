@@ -114,7 +114,7 @@ function QuickAdd({ send }: { send: Send }) {
         className="custom-input todo-add-input"
         aria-label="Add a to-do"
         aria-describedby="todo-add-note"
-        placeholder="Add a to-do: call Fuchs p1"
+        placeholder="Add a to-do: call the vendor p1"
         value={text}
         maxLength={300}
         onChange={(e) => {

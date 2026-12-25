@@ -3,7 +3,7 @@ import { quickAdd } from "../src/quickadd";
 
 describe("quick add", () => {
   it("keeps date words, times, and spacing in the name", () => {
-    expect(quickAdd("call Fuchs  on Friday at 3pm p1")).toEqual({ name: "call Fuchs  on Friday at 3pm", priority: "urgent" });
+    expect(quickAdd("call vendor  on Friday at 3pm p1")).toEqual({ name: "call vendor  on Friday at 3pm", priority: "urgent" });
     expect(quickAdd("pay rent tomorrow")).toEqual({ name: "pay rent tomorrow" });
     expect(quickAdd("tomorrow p1")).toEqual({ name: "tomorrow", priority: "urgent" });
     expect(quickAdd("work on")).toEqual({ name: "work on" });
@@ -14,12 +14,12 @@ describe("quick add", () => {
       ["p1", "urgent"], ["!P2", "high"], ["p3", "medium"], ["!p4", "low"],
       ["!URGENT", "urgent"], ["!high", "high"], ["!medium", "medium"], ["!low", "low"],
     ]) {
-      expect(quickAdd(`${token} call Fuchs`)).toEqual({ name: "call Fuchs", priority });
+      expect(quickAdd(`${token} call vendor`)).toEqual({ name: "call vendor", priority });
     }
   });
 
   it("takes the first priority, removes all priority tokens, and preserves other text", () => {
-    expect(quickAdd("call !high Fuchs p1")).toEqual({ name: "call Fuchs", priority: "high" });
+    expect(quickAdd("call !high vendor p1")).toEqual({ name: "call vendor", priority: "high" });
     expect(quickAdd("review p10 and p1-related fixes")).toEqual({ name: "review p10 and p1-related fixes" });
   });
 

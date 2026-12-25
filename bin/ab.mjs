@@ -151,7 +151,7 @@
 //   or a parent_id that is not a top-level to-do: exit 2, todos.ts unchanged. Unknown id: exit 5.
 //   Each prints {"ok":true,...,"todo":{...}}.
 //   ab todo-add '{"name","description"?,"priority"?,"parent_id"?,"id"?,"quick"?}'
-//                                                      quick ("call Fuchs p1") is parsed by app/src/quickadd.ts, the
+//                                                      quick ("call the vendor p1") is parsed by app/src/quickadd.ts, the
 //                                                      Board's parser; explicit fields win. name or quick required. priority
 //                                                      defaults to medium; id (lowercase kebab) defaults to slug(name)-<6 hex>
 //   ab todo-update '{"id",<any of name, description, priority, parent_id>}'   null clears description and parent_id
@@ -1421,13 +1421,13 @@ if (cmd === "raise" || cmd === "lint-card") {
   console.log(JSON.stringify({ ok: true, rows: rows.length, updated_at }));
 } else if (cmd === "todo-add") {
   const { v, no } = todoInput(cmd, ["id", "name", "description", "priority", "due", "parent_id", "quick"]);
-  if (!("name" in v) && !("quick" in v)) no("give name or quick, like {\"quick\":\"call Fuchs p1\"}");
+  if (!("name" in v) && !("quick" in v)) no("give name or quick, like {\"quick\":\"call the vendor p1\"}");
   // quick goes through the Board's own parser; explicit fields win over what it finds.
   let q = {};
   if ("quick" in v) {
     if (typeof v.quick !== "string" || !v.quick.trim()) no("quick must be a non-blank string");
     q = (await appModule("quickadd.ts")).parseQuickAdd(v.quick);
-    if (!("name" in v) && !q.name) no("quick add needs a name besides the priority, like \"call Fuchs p1\"");
+    if (!("name" in v) && !q.name) no("quick add needs a name besides the priority, like \"call the vendor p1\"");
   }
   const name = v.name ?? q.name, priority = v.priority ?? q.priority ?? "medium", due = v.due;
   const e = todoNameError(name) || ("description" in v ? textError("description", v.description) : null) || priorityError(priority) || (due === undefined ? null : dueError(due));

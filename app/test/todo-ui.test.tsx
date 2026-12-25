@@ -22,7 +22,7 @@ const fixture: Todos = {
   updated_at: "2026-11-26T16:00:00.000Z",
   items: [
     t("a", "Pay rent", { due: { date: "2026-11-25" } }),
-    t("b", "Call Fuchs", {
+    t("b", "Call Vendor", {
       priority: "urgent",
       due: { date: "2026-11-26", time: "15:00" },
       comments: [{ id: "c1", text: "left a voicemail", author: "bot", at: "2026-11-26T14:00:00.000Z" }],
@@ -108,9 +108,9 @@ const flush = () => act(async () => {});
 describe("Board to-do list", () => {
   it("shows one running list sorted by priority and creation time", async () => {
     await renderList();
-    expect(names()).toEqual(["Call Fuchs", "Book flights", "Send invoice", "Pay rent", "Read book", "Plan offsite"]);
-    expect(row("Call Fuchs").dataset.priority).toBe("urgent");
-    expect(row("Call Fuchs").querySelector(".todo-urgent")).not.toBeNull();
+    expect(names()).toEqual(["Call Vendor", "Book flights", "Send invoice", "Pay rent", "Read book", "Plan offsite"]);
+    expect(row("Call Vendor").dataset.priority).toBe("urgent");
+    expect(row("Call Vendor").querySelector(".todo-urgent")).not.toBeNull();
     expect(row("Send invoice").querySelector(".todo-urgent")).toBeNull();
     expect(done().open).toBe(false);
     expect(screen.getByText("Done (3)")).toBeTruthy();
@@ -118,17 +118,17 @@ describe("Board to-do list", () => {
 
   it("renders no date controls or labels in rows, details, or Done", async () => {
     await renderList();
-    fireEvent.click(within(row("Call Fuchs")).getByRole("button", { name: "Call Fuchs" }));
+    fireEvent.click(within(row("Call Vendor")).getByRole("button", { name: "Call Vendor" }));
     fireEvent.click(screen.getByText("Done (3)"));
     const panel = screen.getByRole("region", { name: /To-do/ });
     expect(panel.querySelector("time, input[type=date], input[type=time], .todo-due, .todo-day")).toBeNull();
     expect(panel.textContent).not.toMatch(/Today|Upcoming|Tomorrow|No date|Due date|overdue|Nov 26/i);
-    expect(screen.getByPlaceholderText("Add a to-do: call Fuchs p1")).toBeTruthy();
+    expect(screen.getByPlaceholderText("Add a to-do: call the vendor p1")).toBeTruthy();
   });
 
   it("shows priority, subtask progress and comment count chips on each row", async () => {
     await renderList();
-    const r = within(row("Call Fuchs"));
+    const r = within(row("Call Vendor"));
     expect(r.getByRole("button", { name: "Priority urgent, tap for high" }).textContent).toBe("urgent");
     expect(r.getByLabelText("1 of 2 subtasks done").textContent).toBe("1/2");
     expect(r.getByLabelText("1 comment").textContent).toBe("1");
@@ -138,12 +138,12 @@ describe("Board to-do list", () => {
   it("quick add keeps date words in the name and puts the new item in the running list", async () => {
     await renderList();
     const input = screen.getByRole("textbox", { name: "Add a to-do" });
-    fireEvent.change(input, { target: { value: "call Fuchs Friday 3pm p1" } });
+    fireEvent.change(input, { target: { value: "call vendor Friday 3pm p1" } });
     await act(async () => fireEvent.submit(input.closest("form")!));
-    expect(posted).toEqual([{ action: "add", name: "call Fuchs Friday 3pm", priority: "urgent" }]);
+    expect(posted).toEqual([{ action: "add", name: "call vendor Friday 3pm", priority: "urgent" }]);
     expect((input as HTMLInputElement).value).toBe("");
-    expect(document.getElementById("todo-add-note")!.textContent).toBe('Added "call Fuchs Friday 3pm".');
-    expect(names().slice(0, 2)).toEqual(["Call Fuchs", "call Fuchs Friday 3pm"]);
+    expect(document.getElementById("todo-add-note")!.textContent).toBe('Added "call vendor Friday 3pm".');
+    expect(names().slice(0, 2)).toEqual(["Call Vendor", "call vendor Friday 3pm"]);
   });
 
   it("quick add refuses text containing only priority tokens", async () => {
@@ -174,8 +174,8 @@ describe("Board to-do list", () => {
     expect(posted).toEqual([{ action: "reopen", id: "s1" }]);
     expect(screen.getByText("Done (2)")).toBeTruthy();
     expect(within(done()).queryByText("Find number")).toBeNull();
-    const parent = within(row("Call Fuchs"));
-    fireEvent.click(parent.getByRole("button", { name: "Call Fuchs" }));
+    const parent = within(row("Call Vendor"));
+    fireEvent.click(parent.getByRole("button", { name: "Call Vendor" }));
     expect(parent.getByRole("checkbox", { name: "Find number" })).toBeTruthy();
 
     await act(async () => fireEvent.click(within(done()).getByRole("button", { name: "Reopen Old thing" })));
@@ -193,41 +193,41 @@ describe("Board to-do list", () => {
 
   it("expands a row to its details and comments thread, and adds a comment", async () => {
     await renderList();
-    const name = within(row("Call Fuchs")).getByRole("button", { name: /Call Fuchs/ });
+    const name = within(row("Call Vendor")).getByRole("button", { name: /Call Vendor/ });
     fireEvent.click(name);
     expect(name.getAttribute("aria-expanded")).toBe("true");
-    const r = within(row("Call Fuchs"));
-    expect((r.getByRole("textbox", { name: "Name" }) as HTMLInputElement).value).toBe("Call Fuchs");
+    const r = within(row("Call Vendor"));
+    expect((r.getByRole("textbox", { name: "Name" }) as HTMLInputElement).value).toBe("Call Vendor");
     expect(r.getByRole("group", { name: "Priority" })).toBeTruthy();
     expect(r.getByRole("button", { name: "urgent", pressed: true })).toBeTruthy();
-    expect([...row("Call Fuchs").querySelectorAll(".todo-subtask span")].map((e) => e.textContent)).toEqual(["Prep notes"]);
-    expect(row("Call Fuchs").querySelector(".todo-comment")!.textContent).toContain("left a voicemail");
-    expect(row("Call Fuchs").querySelector(".todo-comment-meta")!.textContent).toBe("bot");
+    expect([...row("Call Vendor").querySelectorAll(".todo-subtask span")].map((e) => e.textContent)).toEqual(["Prep notes"]);
+    expect(row("Call Vendor").querySelector(".todo-comment")!.textContent).toContain("left a voicemail");
+    expect(row("Call Vendor").querySelector(".todo-comment-meta")!.textContent).toBe("bot");
 
     fireEvent.change(r.getByRole("textbox", { name: "Add a comment" }), { target: { value: "  call back at 4  " } });
     await act(async () => fireEvent.click(r.getByRole("button", { name: "Comment" })));
     expect(posted).toEqual([{ action: "comment", id: "b", text: "call back at 4" }]);
-    const thread = [...row("Call Fuchs").querySelectorAll(".todo-comment p")].map((e) => e.textContent);
+    const thread = [...row("Call Vendor").querySelectorAll(".todo-comment p")].map((e) => e.textContent);
     expect(thread).toEqual(["left a voicemail", "call back at 4"]);
-    expect(within(row("Call Fuchs")).getByLabelText("2 comments")).toBeTruthy();
+    expect(within(row("Call Vendor")).getByLabelText("2 comments")).toBeTruthy();
     expect((r.getByRole("textbox", { name: "Add a comment" }) as HTMLInputElement).value).toBe("");
 
     fireEvent.click(name);
-    expect(row("Call Fuchs").querySelector(".todo-details")).toBeNull();
+    expect(row("Call Vendor").querySelector(".todo-details")).toBeNull();
   });
 
   it("adds a subtask under the expanded to-do and saves an edited name on blur", async () => {
     await renderList();
-    fireEvent.click(within(row("Call Fuchs")).getByRole("button", { name: /Call Fuchs/ }));
-    const r = within(row("Call Fuchs"));
+    fireEvent.click(within(row("Call Vendor")).getByRole("button", { name: /Call Vendor/ }));
+    const r = within(row("Call Vendor"));
     fireEvent.change(r.getByRole("textbox", { name: "Add a subtask" }), { target: { value: "Dial in" } });
     await act(async () => fireEvent.submit(r.getByRole("textbox", { name: "Add a subtask" }).closest("form")!));
     const nameField = r.getByRole("textbox", { name: "Name" });
-    fireEvent.change(nameField, { target: { value: "Call Fuchs back " } });
+    fireEvent.change(nameField, { target: { value: "Call Vendor back " } });
     await act(async () => fireEvent.blur(nameField));
     expect(posted).toEqual([
       { action: "add", name: "Dial in", parent_id: "b" },
-      { action: "update", id: "b", name: "Call Fuchs back" },
+      { action: "update", id: "b", name: "Call Vendor back" },
     ]);
   });
 
@@ -258,8 +258,8 @@ describe("Board to-do list", () => {
     ));
     await renderList(renderMessage);
     fireEvent.click(screen.getByText("Done (3)"));
-    fireEvent.click(within(row("Call Fuchs")).getByRole("button", { name: "Call Fuchs" }));
-    const subtasks = [...row("Call Fuchs").querySelectorAll<HTMLElement>(".todo-subtask")];
+    fireEvent.click(within(row("Call Vendor")).getByRole("button", { name: "Call Vendor" }));
+    const subtasks = [...row("Call Vendor").querySelectorAll<HTMLElement>(".todo-subtask")];
     expect(subtasks.map((s) => s.dataset.todoId)).toEqual(["s2"]);
     for (const s of subtasks) {
       expect([...s.querySelectorAll<HTMLElement>("[data-item]")].map((b) => b.dataset.item)).toEqual([`todo:${s.dataset.todoId}`]);
@@ -272,7 +272,7 @@ describe("Board to-do list", () => {
     }
     const item = (id: string) => renderMessage.mock.calls.map(([i]) => i).find((i) => i.item_id === id);
     expect(item("b")).toEqual({
-      item_section: "todo", item_id: "b", item_title: "Call Fuchs", item_status: "urgent",
+      item_section: "todo", item_id: "b", item_title: "Call Vendor", item_status: "urgent",
       item_context: "Board to-do list. bot: left a voicemail",
     });
     expect(item("e")).toEqual({
