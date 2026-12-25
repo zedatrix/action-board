@@ -2,14 +2,16 @@ import { execFile } from "node:child_process";
 import { appendFile, readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv, normalizePath, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { FEED_FILE, createPrFeed, type PrFeedSource, type RefreshResult } from "./server/feed";
-import { GITHUB_PULL_URL, parsePrRepos } from "./src/prRepos";
-import { board as sampleBoard } from "./sample/board";
-import { todos as sampleTodos } from "./sample/todos";
-import { samplePrFeed } from "./sample/feed";
+import { brachieTracked } from "./src/brachie";
+import { HOTFIX_STATE_FILE, hotfixStateKey, readHotfixState, updateHotfixState, type HotfixState } from "./server/hotfixState.mjs";
+import { HOTFIX_STATE_ROUTE } from "./src/hotfixStateApi";
+import { HOTFIX_PINS_FILE } from "./server/hotfixPins.mjs";
+import { HOLDS_ROUTE, createHoldsHandler } from "./server/holds.mjs";
+import { USAGE_ROUTE, createUsageHandler } from "./server/usage.mjs";
+import { SETTINGS, SETTINGS_FILE, clearSetting, getSetting, saveSetting, settingsStatus, type Setting } from "./server/settings.mjs";
 import { liveRoutes, watchBoard, watchTodos, type BoardWatcher, type LiveRoutes, type TodosWatcher } from "./server/live";
 
 export const WEBHOOK_ROUTE = "/__ab/webhook";
@@ -18,25 +20,23 @@ export const TODOS_ROUTE = "/__ab/todos";
 export const EVENTS_ROUTE = "/__ab/events";
 export const FEED_ROUTE = "/__ab/feed";
 export const FEED_REFRESH_ROUTE = "/__ab/feed/refresh";
+export const SETTINGS_ROUTE = "/__ab/settings";
 export const DELIVERY_LOG_ROUTE = "/__ab/delivery-log";
 export const PRIORITY_ROUTE = "/__ab/priority";
 export const CLEAR_ROUTE = "/__ab/clear";
 export const TODO_ROUTE = "/__ab/todo";
+export { HOTFIX_STATE_ROUTE };
 export const HOT_ROUTE = "/__ab/hot";
 // The hot/unhot event log. Not /__ab/events: that path is the live SSE stream.
 export const HOT_LOG_ROUTE = "/__ab/hot-log";
 export const DELIVERY_LOG_FILE = ".delivery-log.jsonl";
 const MAX_BODY_BYTES = 64 * 1024;
-const MAX_LOG_BODY_BYTES = 8 * 1024;
-// Host and port: the shell's environment first, then app/.env.local (or app/.env), then the defaults.
-// *.localhost names resolve to the loopback address in modern browsers; add-host.sh maps any other name.
-const boardEnv = loadEnv(process.env.NODE_ENV === "production" ? "production" : "development", fileURLToPath(new URL(".", import.meta.url)), "ACTION_BOARD_");
-export const BOARD_HOST = boardEnv.ACTION_BOARD_HOST?.trim().toLowerCase() || "board.localhost";
-export const BOARD_PORT = Number(boardEnv.ACTION_BOARD_PORT) || 8085;
-// localhost and 127.0.0.1 are always allowed, next to the configured host.
+const MAX_SMALL_BODY_BYTES = 8 * 1024;
+// grok.board is mapped to 127.0.0.1 in /etc/hosts by add-host.sh.
+export const BOARD_HOST = "grok.board";
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", BOARD_HOST]);
 
-function readBody(req: IncomingMessage, limit = MAX_BODY_BYTES): Promise<string> {
+function readBody(req: IncomingMessage, limit = MAX_BODY_BYTES, destroyOnLimit = true): Promise<string> {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks: Buffer[] = [];
@@ -44,7 +44,7 @@ function readBody(req: IncomingMessage, limit = MAX_BODY_BYTES): Promise<string>
       size += chunk.length;
       if (size > limit) {
         reject(new Error("body too large"));
-        req.destroy();
+        if (destroyOnLimit) req.destroy();
       } else chunks.push(chunk);
     });
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
@@ -81,8 +81,8 @@ const isOutcome = (b: Record<string, unknown>) =>
 const isId = (v: unknown): v is string => isStr(v) && v.length > 0;
 
 // Builds the delivery log line from a client report: only the known fields, in a fixed order, so a URL,
-// auth value, message text or any other extra key is never written. Returns null if a field has the wrong type.
-// A report without `event` is an answer report from before messages existed.
+// auth value, context text or any other extra key is never written. Returns null if a field has the wrong type.
+// A report without `event` is an answer report from an older page.
 export function deliveryLogEntry(body: unknown): Record<string, unknown> | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return null;
   const b = body as Record<string, unknown>;
@@ -105,7 +105,7 @@ export function deliveryLogEntry(body: unknown): Record<string, unknown> | null 
 }
 
 // Dev-server fallback for when CORS blocks the browser's direct POST: the app sends the payload (an
-// answer, a "Message the assistant" note, an "Explain this better" or a "Not relevant anymore" request, see WEBHOOK_EVENTS) here and this forwards it with ACTION_BOARD_WEBHOOK_URL / ACTION_BOARD_WEBHOOK_AUTH read from app/.env.local.
+// answer, a "Message Six" note, an "Explain this better" or a "Not relevant anymore" request, see WEBHOOK_EVENTS) here and this forwards it with ACTION_BOARD_WEBHOOK_URL / ACTION_BOARD_WEBHOOK_AUTH read from app/.env.local.
 // Responds with only {status: <receiver HTTP status>}; never echoes the URL or auth.
 // Also serves POST /__ab/delivery-log: the app reports each POST attempt there and it is appended to
 // app/.delivery-log.jsonl (or `deliveryLogFile`) as one JSON line, without the URL or auth.
@@ -126,7 +126,7 @@ export function webhookForwarder(opts: { deliveryLogFile?: string } = {}): Plugi
 
     let entry: Record<string, unknown> | null;
     try {
-      entry = deliveryLogEntry(JSON.parse(await readBody(req, MAX_LOG_BODY_BYTES)));
+      entry = deliveryLogEntry(JSON.parse(await readBody(req, MAX_SMALL_BODY_BYTES)));
     } catch {
       return reply(400);
     }
@@ -298,7 +298,7 @@ const TODO_ACTIONS = new Map<unknown, string[]>([
   ["done", ["id"]],
   ["reopen", ["id"]],
 ]);
-export const TODO_AUTHOR = "User";
+export const TODO_AUTHOR = "Ethan";
 const MAX_TODO_BODY_BYTES = 16 * 1024;
 // ab todo-* exits 2 (bad input) or 5 (unknown id, or lock timeout); anything else, or a timeout, is 502.
 const TODO_EXIT_STATUS: Record<number, number> = { 2: 400, 5: 404 };
@@ -321,15 +321,16 @@ export function todoRoute(): Plugin {
   );
 }
 
-// A PR URL the PRs tab's flame may toggle: https://github.com/<owner>/<repo>/pull/<n>, optionally followed by / ? #
+// A PR URL the PRs tab's flame may toggle: https://github.com/ROWSHR/<repo>/pull/<n>, optionally followed by / ? #
 // (ab drops those and keys the mark on the canonical URL).
+const ROWSHR_PULL = /^https:\/\/github\.com\/ROWSHR\/[A-Za-z0-9._-]+\/pull\/\d+\/?(?:[?#]\S*)?$/;
 const MAX_HOT_BODY_BYTES = 4 * 1024;
-// The server records UI toggles under the local user.
-export const HOT_BY = "user";
+// The PRs tab's flame is always Ethan's: the server sets by, the client cannot.
+export const HOT_BY = "ethan";
 // ab hot / unhot exits 2 for bad input; anything else (a lock timeout, a crash), or a timeout, is 502.
 const HOT_EXIT_STATUS: Record<number, number> = { 2: 400 };
 
-// POST /__ab/hot {"url","hot":true|false} (exactly those keys): the PRs tab's flame, `ab hot|unhot <url> --by user`.
+// POST /__ab/hot {"url","hot":true|false} (exactly those keys): the PRs tab's flame, `ab hot|unhot <url> --by ethan`.
 // It only writes board.ts (the hot map, and the glance PR when there is one) and the event log; it never calls GitHub.
 // Replies {"ok":true,"mark":{"hot","by","at"},"changed":<bool>} (changed false: it was already in that state, nothing
 // written), or {"ok":false}: 400 for a bad body or ab exit 2, 502 otherwise.
@@ -340,7 +341,7 @@ export function hotRoute(): Plugin {
     HOT_EXIT_STATUS,
     (b) => {
       const keys = Object.keys(b).sort();
-      if (keys.join() !== "hot,url" || typeof b.hot !== "boolean" || !isStr(b.url) || b.url.length > 300 || !GITHUB_PULL_URL.test(b.url)) return null;
+      if (keys.join() !== "hot,url" || typeof b.hot !== "boolean" || !isStr(b.url) || b.url.length > 300 || !ROWSHR_PULL.test(b.url)) return null;
       return {
         args: [b.hot ? "hot" : "unhot", b.url, "--by", HOT_BY],
         ok: (stdout) => {
@@ -460,6 +461,93 @@ export function feedRefreshHandler(feed: Pick<PrFeedSource, "refresh">) {
   };
 }
 
+export function hotfixStateHandler(file: string) {
+  return async (req: IncomingMessage, res: ServerResponse) => {
+    const reply = (code: number, body: object) => {
+      res.statusCode = code;
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(JSON.stringify(body));
+    };
+    const fail = (code: number) => reply(code, { ok: false });
+    const keys = (state: HotfixState) => ({ done: Object.keys(state.done), dismissed: Object.keys(state.dismissed) });
+    if (req.method !== "GET" && req.method !== "POST") {
+      res.setHeader("Allow", "GET, POST");
+      return fail(405);
+    }
+    if (!isLocalHost(req.headers.host) || (req.headers.origin !== undefined && !isLocalOrigin(req.headers.origin))) return fail(403);
+    if (req.method === "GET") {
+      try {
+        return reply(200, keys(readHotfixState(file)));
+      } catch {
+        return fail(500);
+      }
+    }
+    if (req.headers["content-type"]?.split(";")[0].trim().toLowerCase() !== "application/json") return fail(415);
+
+    let body;
+    try {
+      body = JSON.parse(await readBody(req, MAX_SMALL_BODY_BYTES, false));
+    } catch {
+      return fail(400);
+    }
+    if (!body || typeof body !== "object" || Object.keys(body).sort().join() !== "action,key") return fail(400);
+    const key = hotfixStateKey(body.key);
+    const action = body.action;
+    if (!key || (action !== "done" && action !== "dismiss" && action !== "restore")) return fail(400);
+    try {
+      reply(200, { ok: true, ...keys(updateHotfixState(file, key, action)) });
+    } catch {
+      fail(500);
+    }
+  };
+}
+
+export function settingsHandler({ file, env = process.env, registry = SETTINGS }: {
+  file: string;
+  env?: NodeJS.ProcessEnv;
+  registry?: readonly Setting[];
+}) {
+  return async (req: IncomingMessage, res: ServerResponse) => {
+    const reply = (code: number, body: object) => {
+      res.statusCode = code;
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(JSON.stringify(body));
+    };
+    const fail = (code: number, error: string) => reply(code, { ok: false, error });
+    const status = () => reply(200, { ok: true, settings: settingsStatus(file, env, registry) });
+    const { method, headers } = req;
+    const origin = headers.origin;
+    if (!isLocalHost(headers.host) || (origin !== undefined && !isLocalOrigin(origin))) return fail(403, "Local requests only.");
+    if (method === "GET") return status();
+    if (method !== "POST" && method !== "DELETE") {
+      res.setHeader("Allow", "GET, POST, DELETE");
+      return fail(405, "Method not allowed.");
+    }
+    if (!origin) return fail(403, "A local Origin is required.");
+    if (headers["content-type"]?.split(";")[0].trim().toLowerCase() !== "application/json") {
+      return fail(415, "Expected application/json.");
+    }
+
+    let body: { key?: unknown; value?: unknown } | null;
+    try {
+      // Drain oversized requests so the client can receive the 400 response.
+      body = JSON.parse(await readBody(req, MAX_SMALL_BODY_BYTES, false));
+    } catch {
+      return fail(400, "Expected a JSON body of at most 8 KB.");
+    }
+    try {
+      if (method === "POST") saveSetting(file, body?.key, body?.value, registry);
+      else clearSetting(file, body?.key, registry);
+    } catch (error) {
+      if (error instanceof TypeError) return fail(400, error.message);
+      return fail(500, "Could not write the settings file.");
+    }
+    status();
+  };
+}
+
 // Live board: watches src/data/board.ts and src/data/todos.ts and serves them at /__ab/board and /__ab/todos
 // (JSON) and /__ab/events (SSE). The page renders from that feed, so edits to either file skip HMR: re-running
 // App.tsx through React Refresh would also re-run its hooks (a second delivery instance, a fresh EventSource).
@@ -469,9 +557,8 @@ export function liveBoard(): Plugin {
   let file = "";
   let todosFile = "";
   let feedFile = "";
-  let fetchFeed = false;
-  let sample = false;
-  let repos: string[] = [];
+  let hotfixStateFile = "";
+  let feedOff = false;
   let watcher: BoardWatcher | undefined;
   let todos: TodosWatcher | undefined;
   let feed: PrFeedSource | undefined;
@@ -490,70 +577,64 @@ export function liveBoard(): Plugin {
       file = normalizePath(join(config.root, "src/data/board.ts"));
       todosFile = normalizePath(join(config.root, "src/data/todos.ts"));
       feedFile = join(config.root, FEED_FILE);
-      const env = loadEnv(config.mode, config.envDir, "ACTION_BOARD_");
-      sample = config.mode === "sample";
-      repos = parsePrRepos(env.ACTION_BOARD_PR_REPOS);
-      fetchFeed = !process.env.VITEST && !sample && env.ACTION_BOARD_FEED !== "off" && repos.length > 0;
+      hotfixStateFile = normalizePath(join(config.root, HOTFIX_STATE_FILE));
+      feedOff = !!process.env.VITEST || loadEnv(config.mode, config.envDir, "ACTION_BOARD_").ACTION_BOARD_FEED === "off";
     },
     configureServer(server) {
       const logger = server.config.logger;
       const warn = (name: string) => (err: Error) => logger.warn(`[action-board] ${name} not applied yet: ${err.message}`);
-      if (sample) {
-        const fixed = <T,>(value: T) => ({ current: () => value, subscribe: () => () => {}, close: () => {} });
-        watcher = fixed({ board: sampleBoard, json: JSON.stringify(sampleBoard) });
-        todos = fixed({ todos: sampleTodos, json: JSON.stringify(sampleTodos) });
-      } else {
-        watcher = watchBoard(file, { onError: warn("board.ts") });
-        todos = watchTodos(todosFile, { onError: warn("todos.ts") });
-      }
-      feed = createPrFeed(sample ? { initial: samplePrFeed } : { repos, cacheFile: feedFile });
+      watcher = watchBoard(file, { onError: warn("board.ts") });
+      todos = watchTodos(todosFile, { onError: warn("todos.ts") });
+      const settingsFile = join(server.config.root, SETTINGS_FILE);
+      feed = createPrFeed({
+        cacheFile: feedFile,
+        pinsFile: join(server.config.root, HOTFIX_PINS_FILE),
+        boardLinks: () => {
+          const glance = watcher?.current()?.board.glance;
+          return [...(glance?.waiting ?? []), ...(glance?.others ?? [])].flatMap((row) => (row.link ? [row.link] : []));
+        },
+        linearApiKey: () => getSetting("LINEAR_API_KEY", { file: settingsFile, env: process.env }),
+        tracked: brachieTracked(),
+      });
       // Only a dev server that listens fetches: not middleware mode (vite-node, the tests).
       const pr = feed;
-      if (fetchFeed) server.httpServer?.once("listening", () => pr.start());
+      if (!feedOff) server.httpServer?.once("listening", () => pr.start());
       routes = liveRoutes(watcher, { allowHost: isLocalHost, allowOrigin: isLocalOrigin, todos, feed });
       server.middlewares.use(BOARD_ROUTE, routes.board);
       server.middlewares.use(TODOS_ROUTE, routes.todos);
       // Before FEED_ROUTE, which would otherwise take /__ab/feed/refresh too (connect matches by path prefix).
       const refresh = feedRefreshHandler(pr);
       server.middlewares.use(FEED_REFRESH_ROUTE, (req, res) => void refresh(req, res));
+      const settings = settingsHandler({ file: settingsFile });
+      server.middlewares.use(SETTINGS_ROUTE, (req, res) => void settings(req, res));
+      const holds = createHoldsHandler({ allowHost: isLocalHost, allowOrigin: isLocalOrigin });
+      server.middlewares.use(HOLDS_ROUTE, (req, res) => void holds(req, res));
+      const usage = createUsageHandler({ allowHost: isLocalHost, allowOrigin: isLocalOrigin });
+      server.middlewares.use(USAGE_ROUTE, (req, res) => void usage(req, res));
+      const hotfixState = hotfixStateHandler(hotfixStateFile);
+      server.middlewares.use(HOTFIX_STATE_ROUTE, (req, res) => void hotfixState(req, res));
       server.middlewares.use(FEED_ROUTE, routes.feed);
       server.middlewares.use(EVENTS_ROUTE, routes.events);
       server.httpServer?.once("close", close);
     },
     handleHotUpdate(ctx) {
-      if (ctx.file === file || ctx.file === todosFile || ctx.file === normalizePath(feedFile)) return [];
+      if (ctx.file === file || ctx.file === todosFile || ctx.file === normalizePath(feedFile) ||
+          ctx.file === hotfixStateFile || ctx.file.startsWith(`${hotfixStateFile}.`)) return [];
     },
     closeBundle: close,
   };
 }
 
-export default defineConfig(({ mode }) => {
-  const sample = mode === "sample";
-  const env = loadEnv(mode, fileURLToPath(new URL(".", import.meta.url)), "ACTION_BOARD_");
-  const clientEnv = {
-    ACTION_BOARD_ASSISTANT_NAME: sample ? "" : env.ACTION_BOARD_ASSISTANT_NAME,
-    ACTION_BOARD_TIMEZONE: sample ? "" : env.ACTION_BOARD_TIMEZONE,
-    ACTION_BOARD_WEBHOOK_URL: sample ? "" : env.ACTION_BOARD_WEBHOOK_URL,
-    ACTION_BOARD_WEBHOOK_AUTH: sample ? "" : env.ACTION_BOARD_WEBHOOK_AUTH,
-    ACTION_BOARD_PR_REPOS: sample ? "acme/example-api,acme/example-web" : env.ACTION_BOARD_PR_REPOS,
-    ACTION_BOARD_GITHUB_LOGIN: sample ? "alice" : env.ACTION_BOARD_GITHUB_LOGIN,
-  };
-  return {
-    plugins: [react(), liveBoard(), ...(sample ? [] : [webhookForwarder(), priorityRoute(), clearRoute(), todoRoute(), hotRoute(), hotLogRoute()])],
-    define: Object.fromEntries(Object.entries(clientEnv).map(([key, value]) => [`import.meta.env.${key}`, JSON.stringify(value ?? "")])),
-    resolve: {
-      alias: sample ? ["board", "project", "todos"].map((name) => ({
-        find: `./data/${name}`,
-        replacement: fileURLToPath(new URL(`./sample/${name}.ts`, import.meta.url)),
-      })) : [],
-    },
-    // Bind IPv4 loopback so a configured host mapped to 127.0.0.1 can connect.
-    server: {
-      host: "127.0.0.1",
-      port: BOARD_PORT,
-      strictPort: true,
-      allowedHosts: [BOARD_HOST],
-      open: !sample && process.env.AB_OPEN === "1" ? `http://${BOARD_HOST}:${BOARD_PORT}/` : false,
-    },
-  };
+export default defineConfig({
+  plugins: [react(), webhookForwarder(), liveBoard(), priorityRoute(), clearRoute(), todoRoute(), hotRoute(), hotLogRoute()],
+  envPrefix: ["VITE_", "ACTION_BOARD_"],
+  // Loopback only, IPv4: Vite's default "localhost" can bind ::1 alone, which refuses grok.board (127.0.0.1).
+  server: {
+    host: "127.0.0.1",
+    port: 8085,
+    strictPort: true,
+    allowedHosts: [BOARD_HOST],
+    // Keep Vite's default denials and block direct access to the settings file and atomic writes.
+    fs: { deny: [".env", ".env.*", "*.{crt,pem}", SETTINGS_FILE, `${SETTINGS_FILE}.*.tmp`, HOTFIX_STATE_FILE, `${HOTFIX_STATE_FILE}.*`] },
+  },
 });

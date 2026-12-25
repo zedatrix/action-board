@@ -121,7 +121,7 @@ describe("POST /__ab/clear", () => {
   it("runs ab clear with the reason 'not relevant': only that card goes, the others are identical, the tombstone keeps the card", async () => {
     const before = read();
     const text = readFileSync(file, "utf8");
-    expect(await post({ id: "target" }, { Origin: "http://board.localhost:8085" })).toEqual([200, JSON.stringify({ ok: true })]);
+    expect(await post({ id: "target" }, { Origin: "http://grok.board:8085" })).toEqual([200, JSON.stringify({ ok: true })]);
     const after = read();
     expect(after.decisions.map((x) => x.id)).toEqual(["first", "last"]);
     expect(JSON.stringify(after.decisions[0])).toBe(JSON.stringify(before.decisions[0]));
@@ -165,8 +165,8 @@ describe("POST /__ab/clear", () => {
     expect([get.status, await get.text()]).toEqual([405, NO]);
     await refused(405, () => fetch(`${base}${CLEAR_ROUTE}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: "{}" }).then(async (r) => [r.status, await r.text()] as const));
     await refused(403, () => rawPost("evil.example:8085", JSON.stringify({ id: "target" })));
-    await refused(403, () => rawPost("board.localhost.evil.example", JSON.stringify({ id: "target" })));
-    for (const origin of ["https://evil.example", "http://board.localhost.evil.example:8085", "null"])
+    await refused(403, () => rawPost("grok.board.evil.example", JSON.stringify({ id: "target" })));
+    for (const origin of ["https://evil.example", "http://grok.board.evil.example:8085", "null"])
       await refused(403, () => post({ id: "target" }, { Origin: origin }));
     await refused(415, () => post({ id: "target" }, { "Content-Type": "text/plain" }));
   });

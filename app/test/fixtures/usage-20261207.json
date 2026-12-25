@@ -1,0 +1,4650 @@
+{
+  "generated_at": "2026-12-07T12:26:50.910181-05:00",
+  "snapshots": [
+    {
+      "taken_at": "2026-12-07T12:22:18-05:00",
+      "plan": "Cursor Team, through their team",
+      "weekly": {
+        "pct_used": 100.0,
+        "resets_at": "2026-12-08T15:22:00-05:00",
+        "resets_label": "Tuesday, Dec 8 at 15:22"
+      },
+      "on_demand": {
+        "used": 7201.26,
+        "limit": 8000.0,
+        "resets_at": "2026-12-29T14:09:00-05:00",
+        "resets_label": "Tuesday, Dec 29 at 14:09"
+      },
+      "reports": {
+        "last_30_days": {
+          "range": "Nov 7 – Dec 7, UTC",
+          "on_demand_pct": 72.0,
+          "routine": [
+            {
+              "bot": "Tyrol · Example Bot A",
+              "pct": 44.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 73",
+                  "cadence": "about 336 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 24",
+                  "cadence": "about 336 runs a week",
+                  "kind": "routine",
+                  "pct": 4.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 42",
+                  "cadence": "about 336 runs a week",
+                  "kind": "routine",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 45",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 30",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 9 (EX-2, EX-3)",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 44",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 46",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 43",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 57",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 36",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 29",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 41 (EX-4)",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 49",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 1",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 35",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 23",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 10",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 2 (EX-1)",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Other routines",
+                  "cadence": null,
+                  "kind": "other_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 28.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Six",
+              "pct": 24.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 56",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 31",
+                  "cadence": "about 240 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 32",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 54",
+                  "cadence": "about 2,016 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 17",
+                  "cadence": "about 160 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 27",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 47",
+                  "cadence": "about 168 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 21",
+                  "cadence": "about 55 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 33",
+                  "cadence": "about 168 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 8",
+                  "cadence": "about 50 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 6",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 5",
+                  "cadence": "about 10 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 25",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 65",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 20",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 40",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 28",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 37",
+                  "cadence": "about 30 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 66",
+                  "cadence": "about 35 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Other routines",
+                  "cadence": null,
+                  "kind": "other_routines",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 9.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Cally",
+              "pct": 20.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 71",
+                  "cadence": "about 112 runs a week",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 18.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Simon · Example Bot B",
+              "pct": 4.0,
+              "lt1": false,
+              "children": []
+            },
+            {
+              "bot": "Example Bot Q",
+              "pct": 3.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 3",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 22",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 62",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 11",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 4",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 69",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 3.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot I",
+              "pct": 2.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 59",
+                  "cadence": "about 120 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 60",
+                  "cadence": "about 50 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 15",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 14",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 61",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 18",
+                  "cadence": "about 6 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 58",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot L",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 52",
+                  "cadence": "about 180 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 50",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 53",
+                  "cadence": "about 60 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 51",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 48 (EX-5)",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot K",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 75",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 72",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot E",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 74",
+                  "cadence": "about 50 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 68",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Tommy - Example Bot C",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot H",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 70",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot F",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 26",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot O",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 38",
+                  "cadence": "about 7 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 39",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot P",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 64",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 63",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot S",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 67",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot J",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot N",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 13",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot G",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Paladin - Example Bot D",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot R",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Other bots",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            }
+          ]
+        },
+        "last_7_days": {
+          "range": "Nov 30 – Dec 7, UTC",
+          "on_demand_pct": 83.0,
+          "activity": [
+            {
+              "bot": "Tyrol · Example Bot A",
+              "pct": 36.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 22.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 14.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Six",
+              "pct": 24.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 19.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "bot",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Cally",
+              "pct": 21.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 19.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Simon · Example Bot B",
+              "pct": 9.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 9.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot Q",
+              "pct": 5.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot E",
+              "pct": 2.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot I",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot L",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot K",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "chats",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot H",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot F",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot O",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot J",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot P",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Tommy - Example Bot C",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot S",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot N",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot G",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot R",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot M",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Other bots",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            }
+          ],
+          "day": [
+            {
+              "bot": "Tyrol · Example Bot A",
+              "pct": 36.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 4.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 7.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 7.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 10.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 2.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Six",
+              "pct": 24.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 4.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 2.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Cally",
+              "pct": 21.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 6.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 3.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Simon · Example Bot B",
+              "pct": 9.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 4.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot Q",
+              "pct": 5.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot E",
+              "pct": 2.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot I",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot L",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot K",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot H",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot F",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot O",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot J",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot P",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Tommy - Example Bot C",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Mon, Nov 30",
+                  "date": "2026-11-30",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot S",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot N",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot G",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot R",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot M",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Other bots",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            }
+          ],
+          "routine": [
+            {
+              "bot": "Tyrol · Example Bot A",
+              "pct": 36.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 73",
+                  "cadence": "about 336 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 24",
+                  "cadence": "about 336 runs a week",
+                  "kind": "routine",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 30",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 42",
+                  "cadence": "about 336 runs a week",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 45",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 44",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 57",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 46",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 43",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 23.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Six",
+              "pct": 24.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 56",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 4.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 54",
+                  "cadence": "about 2,016 runs a week",
+                  "kind": "routine",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 32",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 31",
+                  "cadence": "about 240 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 17",
+                  "cadence": "about 160 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 21",
+                  "cadence": "about 55 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 33",
+                  "cadence": "about 168 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 20",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 27",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 8",
+                  "cadence": "about 50 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 47",
+                  "cadence": "about 168 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 6",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 28",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 40",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 65",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 25",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 37",
+                  "cadence": "about 30 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 5",
+                  "cadence": "about 10 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 16",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 19",
+                  "cadence": "about 25 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Other routines",
+                  "cadence": null,
+                  "kind": "other_routines",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 7.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Cally",
+              "pct": 21.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 71",
+                  "cadence": "about 112 runs a week",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 19.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Simon · Example Bot B",
+              "pct": 9.0,
+              "lt1": false,
+              "children": []
+            },
+            {
+              "bot": "Example Bot Q",
+              "pct": 5.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 3",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 22",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 11",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 4",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 69",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 5.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot E",
+              "pct": 2.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 74",
+                  "cadence": "about 50 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 68",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 2.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot I",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 60",
+                  "cadence": "about 50 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 59",
+                  "cadence": "about 120 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 15",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 14",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 18",
+                  "cadence": "about 6 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot L",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 52",
+                  "cadence": "about 180 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 50",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 53",
+                  "cadence": "about 60 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 51",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 48 (EX-5)",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot K",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 75",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 72",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot H",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 70",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot F",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 26",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot O",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 38",
+                  "cadence": "about 7 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 39",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot J",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot P",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 64",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 63",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Tommy - Example Bot C",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot S",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 67",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot N",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 13",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot G",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot R",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot M",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Other bots",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            }
+          ]
+        },
+        "this_week": {
+          "range": "Dec 1 – Dec 7, UTC",
+          "on_demand_pct": 82.0,
+          "activity": [
+            {
+              "bot": "Tyrol · Example Bot A",
+              "pct": 35.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 21.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 14.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Six",
+              "pct": 23.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 18.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "bot",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Cally",
+              "pct": 20.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 18.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Simon · Example Bot B",
+              "pct": 11.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 11.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot Q",
+              "pct": 5.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot E",
+              "pct": 2.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot L",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot I",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot K",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "chats",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot H",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot F",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot O",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot J",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot P",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot S",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Tommy - Example Bot C",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot N",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "group_chats",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot G",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot R",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot M",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "bot",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Other bots",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "kind": "chats",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            }
+          ],
+          "day": [
+            {
+              "bot": "Tyrol · Example Bot A",
+              "pct": 35.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 8.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 9.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 11.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 2.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Six",
+              "pct": 23.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 6.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 3.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Cally",
+              "pct": 20.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 6.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 3.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Simon · Example Bot B",
+              "pct": 11.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot Q",
+              "pct": 5.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot E",
+              "pct": 2.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot L",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot I",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sun, Dec 6",
+                  "date": "2026-12-06",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot K",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot H",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot F",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot O",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot J",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot P",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot S",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Tommy - Example Bot C",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Sat, Dec 5",
+                  "date": "2026-12-05",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot N",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot G",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot R",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Wed, Dec 2",
+                  "date": "2026-12-02",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Thu, Dec 3",
+                  "date": "2026-12-03",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Fri, Dec 4",
+                  "date": "2026-12-04",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot M",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Mon, Dec 7",
+                  "date": "2026-12-07",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Other bots",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "label": "Tue, Dec 1",
+                  "date": "2026-12-01",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            }
+          ],
+          "routine": [
+            {
+              "bot": "Tyrol · Example Bot A",
+              "pct": 35.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 73",
+                  "cadence": "about 336 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 5.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 24",
+                  "cadence": "about 336 runs a week",
+                  "kind": "routine",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 30",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 42",
+                  "cadence": "about 336 runs a week",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 45",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 57",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 44",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 46",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 43",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 22.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Six",
+              "pct": 23.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 56",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 4.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 54",
+                  "cadence": "about 2,016 runs a week",
+                  "kind": "routine",
+                  "pct": 3.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 32",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 2.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 31",
+                  "cadence": "about 240 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 17",
+                  "cadence": "about 160 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 20",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 33",
+                  "cadence": "about 168 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Payroll example routine 27",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 21",
+                  "cadence": "about 55 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 47",
+                  "cadence": "about 168 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Example routine 8",
+                  "cadence": "about 50 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 6",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 28",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 40",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 37",
+                  "cadence": "about 30 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 5",
+                  "cadence": "about 10 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 19",
+                  "cadence": "about 25 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 65",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Payroll example routine 34",
+                  "cadence": "runs when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 12",
+                  "cadence": "about 7 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Other routines",
+                  "cadence": null,
+                  "kind": "other_routines",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 6.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Cally",
+              "pct": 20.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 71",
+                  "cadence": "about 112 runs a week",
+                  "kind": "routine",
+                  "pct": 1.0,
+                  "lt1": false
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 19.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Simon · Example Bot B",
+              "pct": 11.0,
+              "lt1": false,
+              "children": []
+            },
+            {
+              "bot": "Example Bot Q",
+              "pct": 5.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 3",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 22",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 11",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 4",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 69",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 5.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot E",
+              "pct": 2.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 74",
+                  "cadence": "about 50 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 68",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 2.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot L",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 52",
+                  "cadence": "about 180 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 50",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 53",
+                  "cadence": "about 60 runs a week plus when what it watches for happens",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 51",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 48 (EX-5)",
+                  "cadence": "paused",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot I",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 59",
+                  "cadence": "about 120 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 60",
+                  "cadence": "about 50 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 15",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 14",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 18",
+                  "cadence": "about 6 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Deleted routines",
+                  "cadence": null,
+                  "kind": "deleted_routines",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot K",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 75",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 72",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot H",
+              "pct": 1.0,
+              "lt1": false,
+              "children": [
+                {
+                  "name": "Example routine 70",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 1.0,
+                  "lt1": false
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot F",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 26",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot O",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 38",
+                  "cadence": "about 7 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 39",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot J",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot P",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 64",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Example routine 63",
+                  "cadence": "about 1 run a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot S",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 67",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Tommy - Example Bot C",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot N",
+              "pct": 0.5,
+              "lt1": true,
+              "children": [
+                {
+                  "name": "Example routine 13",
+                  "cadence": "about 5 runs a week",
+                  "kind": "routine",
+                  "pct": 0.5,
+                  "lt1": true
+                },
+                {
+                  "name": "Not from a routine",
+                  "cadence": null,
+                  "kind": "not_from_routine",
+                  "pct": 0.5,
+                  "lt1": true
+                }
+              ]
+            },
+            {
+              "bot": "Example Bot G",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot R",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Example Bot M",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            },
+            {
+              "bot": "Other bots",
+              "pct": 0.5,
+              "lt1": true,
+              "children": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

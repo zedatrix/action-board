@@ -1,17 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Decision } from "../src/data/types";
 import { DecisionCard } from "../src/DecisionCard";
+import { STORAGE_KEY } from "../src/delivery";
 
 const base: Decision = {
-  id: "merge-42",
-  card_ref: "PROJ-4382",
+  id: "merge-1461",
+  card_ref: "ROWS-4382",
   question: "Merge now or wait?",
-  what_happens_after: "The assistant merges it.",
+  what_happens_after: "Six merges it.",
   options: [
     { id: "merge", label: "Merge now" },
-    { id: "wait", label: "Wait for Riley" },
+    { id: "wait", label: "Wait for Cally" },
   ],
   created_at: "2026-11-10T09:00:00.000Z",
 };
@@ -19,9 +20,9 @@ const multi: Decision = {
   ...base,
   id: "notify-1550",
   options: [
-    { id: "riley", label: "Riley" },
-    { id: "kai", label: "Kai" },
-    { id: "blake", label: "Blake" },
+    { id: "cally", label: "Cally" },
+    { id: "avi", label: "Avi" },
+    { id: "allen", label: "Allen" },
   ],
   multiSelect: true,
 };
@@ -38,16 +39,19 @@ describe("DecisionCard: single select", () => {
   it("answers with one click and has no Submit button", () => {
     const onAnswer = renderCard(base);
     expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Wait for Riley" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wait for Cally" }));
     expect(onAnswer).toHaveBeenCalledTimes(1);
     expect(onAnswer).toHaveBeenCalledWith(base, "wait");
   });
 });
 
 describe("DecisionCard: blocks", () => {
-  it("shows Blocks: <text> only when the card has blocks", () => {
-    renderCard({ ...base, blocking: true, priority: "high", blocks: "Signing the Q3 hosting contract" });
-    expect(screen.getByText("Blocks: Signing the Q3 hosting contract")).toBeTruthy();
+  it("shows a Blocks paragraph immediately after the question row only when the card has blocks", () => {
+    renderCard({ ...base, blocking: true, priority: "high", blocks: "PR #1461 hired application guard merge" });
+    const blocks = screen.getByText("Blocks: PR #1461 hired application guard merge");
+    expect(blocks.tagName).toBe("P");
+    expect(blocks.className).toBe("card-blocks");
+    expect(blocks.previousElementSibling?.className).toBe("card-top");
     cleanup();
     renderCard(base);
     expect(screen.queryByText(/^Blocks:/)).toBeNull();
@@ -58,45 +62,83 @@ describe("DecisionCard: multi select", () => {
   it("toggles options with aria-pressed and keeps Submit disabled until something is picked", () => {
     const onAnswer = renderCard(multi);
     const submit = screen.getByRole("button", { name: "Submit" }) as HTMLButtonElement;
-    const blake = screen.getByRole("button", { name: "Blake" });
-    const riley = screen.getByRole("button", { name: "Riley" });
+    const allen = screen.getByRole("button", { name: "Allen" });
+    const cally = screen.getByRole("button", { name: "Cally" });
     expect(submit.disabled).toBe(true);
-    expect(blake.getAttribute("aria-pressed")).toBe("false");
+    expect(allen.getAttribute("aria-pressed")).toBe("false");
 
     fireEvent.click(submit);
     expect(onAnswer).not.toHaveBeenCalled();
 
-    fireEvent.click(blake);
-    expect(blake.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(allen);
+    expect(allen.getAttribute("aria-pressed")).toBe("true");
     expect(submit.disabled).toBe(false);
-    fireEvent.click(blake);
-    expect(blake.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(allen);
+    expect(allen.getAttribute("aria-pressed")).toBe("false");
     expect(submit.disabled).toBe(true);
 
-    fireEvent.click(blake);
-    fireEvent.click(riley);
+    fireEvent.click(allen);
+    fireEvent.click(cally);
     expect(onAnswer).not.toHaveBeenCalled();
     fireEvent.click(submit);
     expect(onAnswer).toHaveBeenCalledTimes(1);
-    expect(onAnswer.mock.calls[0][1]).toEqual(["blake", "riley"]);
+    expect(onAnswer.mock.calls[0][1]).toEqual(["allen", "cally"]);
   });
 });
 
 describe("DecisionCard: free text", () => {
-  it("shows the field when allowCustom is missing or true, and hides it when false", () => {
-    renderCard(base);
-    expect(screen.getByRole("textbox", { name: "Your own answer" })).toBeTruthy();
-    cleanup();
-    renderCard({ ...base, allowCustom: true });
-    expect(screen.getByRole("textbox", { name: "Your own answer" })).toBeTruthy();
-    cleanup();
-    renderCard({ ...base, allowCustom: false });
-    expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Send answer" })).toBeNull();
+  it("delivers the typed answer with its card context", async () => {
+    const title = "Payroll guarded write merge order";
+    const hook = "https://hook.test/six";
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));
+    vi.doMock("../src/data/board", () => ({
+      board: { updated_at: base.created_at, decisions: [{ ...base, title }], glance: { waiting: [], tickets: [] } },
+    }));
+    vi.stubEnv("ACTION_BOARD_WEBHOOK_URL", hook);
+    vi.stubGlobal("fetch", fetcher);
+    vi.stubGlobal("EventSource", undefined);
+    try {
+      const { default: App } = await import("../src/App");
+      render(<App />);
+      const card = within(screen.getByRole("article", { name: `${title} ${base.question}` }));
+      const input = card.getByRole("textbox", { name: "Your own answer" });
+      expect(card.queryByRole("button", { name: /Message Six/i })).toBeNull();
+      fireEvent.change(input, { target: { value: "Ask Paul instead" } });
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send answer" })));
+
+      const posts = fetcher.mock.calls.filter(([url]) => url === hook);
+      expect(posts).toHaveLength(1);
+      expect(JSON.parse(String(posts[0][1]?.body))).toMatchObject({
+        event: "decision.answered",
+        decision_id: "merge-1461",
+        card_ref: "ROWS-4382",
+        title,
+        question: "Merge now or wait?",
+        answer: "custom",
+        answer_label: "Ask Paul instead",
+        custom_text: "Ask Paul instead",
+      });
+    } finally {
+      cleanup();
+      window.localStorage.removeItem(STORAGE_KEY);
+      vi.doUnmock("../src/data/board");
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("shows one custom-answer field and Send answer button for every allowCustom value", () => {
+    for (const decision of [base, { ...base, allowCustom: true }, { ...base, allowCustom: false }]) {
+      renderCard(decision);
+      expect(screen.getByRole("textbox", { name: "Your own answer" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Send answer" })).toBeTruthy();
+      cleanup();
+    }
   });
 
   it("rejects blank and whitespace-only text, and sends trimmed text", () => {
-    const onAnswer = renderCard(multi);
+    const decision = { ...multi, allowCustom: false };
+    const onAnswer = renderCard(decision);
     const input = screen.getByRole("textbox", { name: "Your own answer" });
     const send = screen.getByRole("button", { name: "Send answer" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);
@@ -107,11 +149,11 @@ describe("DecisionCard: free text", () => {
     fireEvent.submit(input.closest("form")!);
     expect(onAnswer).not.toHaveBeenCalled();
 
-    fireEvent.change(input, { target: { value: "  Ask Sage instead  " } });
+    fireEvent.change(input, { target: { value: "  Ask Paul instead  " } });
     expect(send.disabled).toBe(false);
     fireEvent.click(send);
     expect(onAnswer).toHaveBeenCalledTimes(1);
-    expect(onAnswer).toHaveBeenCalledWith(multi, { custom: "Ask Sage instead" });
+    expect(onAnswer).toHaveBeenCalledWith(decision, { custom: "Ask Paul instead" });
   });
 });
 
@@ -175,7 +217,7 @@ describe("DecisionCard: details", () => {
 
 describe("DecisionCard: context", () => {
   const context =
-    "Ticket PROJ-5054 asks for a required asterisk on the Address field of the employee emergency contact form. Product (Quinlan) says Address is optional.";
+    "Ticket ROWS-5054 asks for a required asterisk on the Address field of the employee emergency contact form. Product (Example) says Address is optional.";
 
   it("renders the context first, above the question", () => {
     const { container } = render(<DecisionCard decision={{ ...base, context }} index={1} onAnswer={vi.fn()} />);
@@ -184,6 +226,17 @@ describe("DecisionCard: context", () => {
     expect(container.querySelector(".card")!.firstElementChild).toBe(el);
     expect(el.nextElementSibling?.className).toBe("card-top");
     expect(el.compareDocumentPosition(screen.getByText(base.question)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows the explicit link after context when the footer has a bare reference", () => {
+    const link = "https://linear.app/rows/issue/ROWS-5054";
+    const decision = { ...base, context, card_ref: "ROWS-5054", link };
+    const { container } = render(<DecisionCard decision={decision} index={1} onAnswer={vi.fn()} />);
+    const anchor = screen.getByRole("link", { name: link });
+    expect(container.querySelector(".context")?.nextElementSibling).toBe(anchor);
+    expect(anchor.getAttribute("href")).toBe(link);
+    expect(anchor.getAttribute("target")).toBe("_blank");
+    expect(anchor.getAttribute("rel")?.split(" ")).toContain("noopener");
   });
 
   it("renders no context element when context is absent or blank", () => {
@@ -197,15 +250,15 @@ describe("DecisionCard: context", () => {
 });
 
 describe("DecisionCard: title", () => {
-  const title = "Checkout guarded write merge order";
-  const context = "Two checkout PRs touch the guarded write path and must merge in one order.";
+  const title = "Payroll guarded write merge order";
+  const context = "Two payroll PRs touch the guarded write path and must merge in one order.";
 
   it("renders the title as the first element, a bold h3 above the context", () => {
     const { container } = render(<DecisionCard decision={{ ...base, title, context }} index={1} onAnswer={vi.fn()} />);
     const el = container.querySelector(".card-title")!;
     expect(el.tagName).toBe("H3");
     expect(el.textContent).toBe(title);
-    expect(el.id).toBe("t-merge-42");
+    expect(el.id).toBe("t-merge-1461");
     expect(container.querySelector(".card")!.firstElementChild).toBe(el);
     expect(el.nextElementSibling?.className).toBe("context");
     expect(screen.getByRole("heading", { level: 3, name: title })).toBe(el);
@@ -219,7 +272,7 @@ describe("DecisionCard: title", () => {
   it("labels the card by title and question when there is a title", () => {
     render(<DecisionCard decision={{ ...base, title }} index={1} onAnswer={vi.fn()} />);
     const card = screen.getByRole("article");
-    expect(card.getAttribute("aria-labelledby")).toBe("t-merge-42 q-merge-42");
+    expect(card.getAttribute("aria-labelledby")).toBe("t-merge-1461 q-merge-1461");
     expect(screen.getByRole("article", { name: `${title} ${base.question}` })).toBe(card);
   });
 
@@ -227,12 +280,12 @@ describe("DecisionCard: title", () => {
     const { container } = render(<DecisionCard decision={base} index={1} onAnswer={vi.fn()} />);
     expect(container.querySelector(".card-title")).toBeNull();
     expect(container.querySelector("h3")).toBeNull();
-    expect(container.querySelector(".card")!.getAttribute("aria-labelledby")).toBe("q-merge-42");
+    expect(container.querySelector(".card")!.getAttribute("aria-labelledby")).toBe("q-merge-1461");
     expect(container.querySelector(".card")!.firstElementChild?.className).toBe("card-top");
     cleanup();
     const r = render(<DecisionCard decision={{ ...base, title: "   " }} index={1} onAnswer={vi.fn()} />);
     expect(r.container.querySelector(".card-title")).toBeNull();
-    expect(r.container.querySelector(".card")!.getAttribute("aria-labelledby")).toBe("q-merge-42");
+    expect(r.container.querySelector(".card")!.getAttribute("aria-labelledby")).toBe("q-merge-1461");
   });
 });
 
@@ -255,7 +308,7 @@ describe("DecisionCard: when it came in", () => {
     expect(el.parentElement?.className).toBe("card-meta");
     expect(el.parentElement?.parentElement?.className).toBe("card-top");
     expect(el.nextElementSibling?.className).toBe("priority");
-    expect(el.nextElementSibling?.nextElementSibling?.textContent).toBe("Explain this better");
+    expect(el.nextElementSibling?.nextElementSibling).toBeNull();
     const time = el.querySelector("time")!;
     expect(time.getAttribute("dateTime")).toBe("2026-11-13T14:14:00.000Z");
     expect(time.getAttribute("title")).toBe("Fri, Nov 13, 2026, 9:14 AM EST");
@@ -289,7 +342,7 @@ describe("DecisionCard: Explain this better", () => {
 });
 
 describe("DecisionCard: links", () => {
-  const pr = "https://github.com/acme/example/pull/1800";
+  const pr = "https://github.com/ROWSHR/rows-backend/pull/1800";
   const card = (decision: Decision) => render(<DecisionCard decision={decision} index={1} onAnswer={vi.fn()} />).container;
   const expectNewTab = (a: Element | null | undefined, href: string) => {
     expect(a?.tagName).toBe("A");
@@ -310,17 +363,16 @@ describe("DecisionCard: links", () => {
   it("keeps a non-URL card_ref as a plain span with the same text", () => {
     const ev = card(base).querySelector(".evidence")!;
     expect(ev.tagName).toBe("SPAN");
-    expect(ev.textContent).toBe("PROJ-4382");
+    expect(ev.textContent).toBe("ROWS-4382");
     expect(ev.querySelector("a")).toBeNull();
   });
 
-  it("puts the card_ref and Not relevant anymore in the footer row, the card's last child", () => {
+  it("puts the card_ref and both secondary actions in the footer row, the card's last child", () => {
     const c = card({ ...base, card_ref: pr }).querySelector("article")!;
     const foot = c.lastElementChild!;
     expect(foot.className).toBe("card-foot");
     expect([...foot.children].map((e) => e.className)).toEqual(["evidence", "not-relevant"]);
-    expect([...foot.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Not relevant anymore"]);
-    // Without a card_ref the control is still there, alone in the row.
+    expect([...foot.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Explain this better", "Not relevant anymore"]);
     const bare = card({ ...base, id: "bare-1", card_ref: null }).querySelector("article")!;
     expect([...bare.lastElementChild!.children].map((e) => e.className)).toEqual(["not-relevant"]);
   });
@@ -335,11 +387,11 @@ describe("DecisionCard: links", () => {
       [{ status: "sending", sent: false }, true, "Clearing..."],
       [{ status: "clearing" }, true, "Clearing..."],
       [{ status: "failed", sent: false }, false, "Could not send. Try again."],
-      [{ status: "failed", sent: true }, false, "Sent to your assistant, but could not clear. Try again."],
+      [{ status: "failed", sent: true }, false, "Sent to Six, but could not clear. Try again."],
     ] as const) {
       rerender(<DecisionCard decision={base} index={1} onAnswer={vi.fn()} onNotRelevant={onNotRelevant} notRelevant={state} />);
       expect(b().disabled).toBe(disabled);
-      expect(container.querySelector(".not-relevant")!.textContent).toBe(text + "Not relevant anymore");
+      expect(container.querySelector(".not-relevant")!.textContent).toBe("Explain this better" + text + "Not relevant anymore");
     }
   });
 
@@ -364,7 +416,7 @@ describe("DecisionCard: links", () => {
       ...base,
       question: `Merge ${pr}?`,
       details: ["Plain item", "Spec: https://example.com/spec, page 2", { label: "From https://example.com/l", items: ["x"] }],
-      what_happens_after: "The assistant posts to https://example.com/after.",
+      what_happens_after: "Six posts to https://example.com/after.",
     });
     const q = c.querySelector(".question")!;
     expect(q.textContent).toBe(`Merge ${pr}?`);
@@ -379,7 +431,7 @@ describe("DecisionCard: links", () => {
   });
 
   it("adds no links to text without URLs", () => {
-    const context = "Ticket PROJ-5054 asks for a required asterisk. Product (Quinlan) says Address is optional.";
+    const context = "Ticket ROWS-5054 asks for a required asterisk. Product (Example) says Address is optional.";
     expect(card({ ...base, context }).querySelector("a")).toBeNull();
   });
 });

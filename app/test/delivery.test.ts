@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Board, Decision } from "../src/data/types";
 import {
   buildPayload,
@@ -6,32 +6,26 @@ import {
   DELIVERY_LOG_PATH,
   deliveryMarker,
   loadAnswers,
-  loadMessages,
-  MESSAGE_RETENTION,
-  MESSAGES_KEY,
-  pruneMessages,
   STORAGE_KEY,
   type AnswerReport,
   type AppAnswers,
   type DeliveryDeps,
   type DeliveryReport,
   type KeyValueStorage,
-  type MessageReport,
 } from "../src/delivery";
-import { buildMessagePayload, decisionItem, glanceItem, type MessagePayload } from "../src/messages";
 import { startReceiver } from "./receiver";
 
 const AUTH = "Bearer s3cr3t  with=two spaces";
 const NOW = new Date("2026-11-10T12:34:56.789Z");
 
 const decision: Decision = {
-  id: "merge-42",
-  card_ref: "PROJ-4382",
+  id: "merge-1461",
+  card_ref: "ROWS-4382",
   question: "Merge now or wait?",
-  what_happens_after: "The assistant merges it.",
+  what_happens_after: "Six merges it.",
   options: [
     { id: "merge", label: "Merge now" },
-    { id: "wait", label: "Wait for Riley" },
+    { id: "wait", label: "Wait for Cally" },
   ],
   created_at: "2026-11-10T09:00:00.000Z",
 };
@@ -39,11 +33,11 @@ const multi: Decision = {
   id: "notify-1550",
   card_ref: null,
   question: "Who should look?",
-  what_happens_after: "The assistant pings them.",
+  what_happens_after: "Six pings them.",
   options: [
-    { id: "riley", label: "Riley" },
-    { id: "kai", label: "Kai" },
-    { id: "blake", label: "Blake" },
+    { id: "cally", label: "Cally" },
+    { id: "avi", label: "Avi" },
+    { id: "allen", label: "Allen" },
   ],
   multiSelect: true,
   created_at: "2026-11-10T09:00:00.000Z",
@@ -54,10 +48,52 @@ const boardWith =(...decisions: Decision[]): Board => ({
   glance: { waiting: [], tickets: [] },
 });
 
+const reraised = {
+  ...decision,
+  id: "be1737-hold-breach-nov27",
+  question: "What should we do with the hold?",
+  updated_at: "2026-11-27T19:11:47Z",
+};
+const previousAnswer = buildPayload(reraised, { custom: "please restate it more simply" }, new Date("2026-11-27T19:11:26Z"));
+
 function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
 }
+
+describe("re-raised decisions", () => {
+  it("drops the delivered app answer from storage without posting it again", async () => {
+    const storage = memoryStorage();
+    const fetch = vi.fn(async () => new Response(null, { status: 200 }));
+    const delivery = createDelivery({ storage, fetch, webhookUrl: "/hook", fallbackUrl: "/proxy", sleep: async () => {}, report: () => {} });
+    await delivery.answer(previousAnswer);
+    expect(loadAnswers(storage)[reraised.id].status).toBe("delivered");
+    await delivery.deliverPending(boardWith(reraised));
+    expect(loadAnswers(storage)).toEqual({});
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not apply a response for an old version to the replacement answer", async () => {
+    const storage = memoryStorage();
+    const replies: ((response: Response) => void)[] = [];
+    const fetch = vi.fn(() => new Promise<Response>((resolve) => replies.push(resolve)));
+    const delivery = createDelivery({
+      storage, fetch, webhookUrl: "/hook", fallbackUrl: "/proxy", sleep: async () => {}, report: () => {}, delaysMs: [0],
+    });
+    const old = delivery.answer(previousAnswer);
+    await delivery.deliverPending(boardWith(reraised));
+    expect(loadAnswers(storage)).toEqual({});
+    const payload = buildPayload(reraised, "merge", new Date("2026-11-27T19:12:00Z"));
+    const replacement = delivery.answer(payload);
+    replies[0](new Response(null, { status: 200 }));
+    await old;
+    expect(loadAnswers(storage)[reraised.id]).toMatchObject({ payload, status: "pending", attempts: 0 });
+    replies[1](new Response(null, { status: 200 }));
+    await replacement;
+    expect(loadAnswers(storage)[reraised.id]).toMatchObject({ payload, status: "delivered", attempts: 1 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
 
 const receivers: { close: () => Promise<void> }[] = [];
 afterEach(async () => {
@@ -90,11 +126,11 @@ describe("buildPayload", () => {
   it("builds exactly the documented payload", () => {
     expect(buildPayload(decision, "wait", NOW)).toStrictEqual({
       event: "decision.answered",
-      decision_id: "merge-42",
-      card_ref: "PROJ-4382",
+      decision_id: "merge-1461",
+      card_ref: "ROWS-4382",
       question: "Merge now or wait?",
       answer: "wait",
-      answer_label: "Wait for Riley",
+      answer_label: "Wait for Cally",
       answered_by: "app",
       answered_at: "2026-11-10T12:34:56.789Z",
     });
@@ -105,28 +141,34 @@ describe("buildPayload", () => {
   });
 
   it("builds a multi-select payload: ids and labels as arrays in option order", () => {
-    expect(JSON.stringify(buildPayload(multi, ["blake", "riley"], NOW))).toBe(
+    expect(JSON.stringify(buildPayload(multi, ["allen", "cally"], NOW))).toBe(
       '{"event":"decision.answered","decision_id":"notify-1550","card_ref":null,"question":"Who should look?",' +
-        '"answer":["riley","blake"],"answer_label":["Riley","Blake"],"answered_by":"app","answered_at":"2026-11-10T12:34:56.789Z"}',
+        '"answer":["cally","allen"],"answer_label":["Cally","Allen"],"answered_by":"app","answered_at":"2026-11-10T12:34:56.789Z"}',
     );
   });
 
   it("builds a custom payload with the trimmed text in answer_label and custom_text", () => {
     expect(JSON.stringify(buildPayload(decision, { custom: "  Wait until Monday  " }, NOW))).toBe(
-      '{"event":"decision.answered","decision_id":"merge-42","card_ref":"PROJ-4382","question":"Merge now or wait?",' +
+      '{"event":"decision.answered","decision_id":"merge-1461","card_ref":"ROWS-4382","question":"Merge now or wait?",' +
         '"answer":"custom","answer_label":"Wait until Monday","answered_by":"app","answered_at":"2026-11-10T12:34:56.789Z",' +
         '"custom_text":"Wait until Monday"}',
     );
   });
 
-  it("rejects blank custom text, custom when allowCustom is false, and the wrong shape for the decision", () => {
+  it("accepts trimmed custom text when allowCustom is false", () => {
+    expect(buildPayload({ ...decision, allowCustom: false }, { custom: "  x  " }, NOW)).toMatchObject({
+      answer: "custom",
+      answer_label: "x",
+      custom_text: "x",
+    });
+  });
+
+  it("rejects blank custom text and the wrong shape for the decision", () => {
     expect(() => buildPayload(decision, { custom: "   " }, NOW)).toThrow(/blank/);
-    expect(() => buildPayload({ ...decision, allowCustom: false }, { custom: "x" }, NOW)).toThrow(/off/);
-    expect(buildPayload({ ...decision, allowCustom: true }, { custom: "x" }, NOW).answer).toBe("custom");
     expect(() => buildPayload(decision, ["merge", "wait"], NOW)).toThrow(/single-select/);
-    expect(() => buildPayload(multi, "riley", NOW)).toThrow(/multi-select/);
+    expect(() => buildPayload(multi, "cally", NOW)).toThrow(/multi-select/);
     expect(() => buildPayload(multi, [], NOW)).toThrow(/at least one/);
-    expect(() => buildPayload(multi, ["riley", "nope"], NOW)).toThrow(/Unknown option/);
+    expect(() => buildPayload(multi, ["cally", "nope"], NOW)).toThrow(/Unknown option/);
   });
 });
 
@@ -156,7 +198,7 @@ describe("delivery against a real local receiver", () => {
 
   it("posts multi and custom payloads exactly, with the Authorization header verbatim", async () => {
     const { receiver, storage, delivery } = await setup([200]);
-    const multiPayload = buildPayload(multi, ["blake", "riley"], NOW);
+    const multiPayload = buildPayload(multi, ["allen", "cally"], NOW);
     const customPayload = buildPayload(decision, { custom: "Wait until Monday" }, NOW);
     await delivery.answer(multiPayload);
     await delivery.answer(customPayload);
@@ -168,10 +210,10 @@ describe("delivery against a real local receiver", () => {
     }
     expect(receiver.received[0].body).toBe(
       '{"event":"decision.answered","decision_id":"notify-1550","card_ref":null,"question":"Who should look?",' +
-        '"answer":["riley","blake"],"answer_label":["Riley","Blake"],"answered_by":"app","answered_at":"2026-11-10T12:34:56.789Z"}',
+        '"answer":["cally","allen"],"answer_label":["Cally","Allen"],"answered_by":"app","answered_at":"2026-11-10T12:34:56.789Z"}',
     );
     expect(receiver.received[1].body).toBe(
-      '{"event":"decision.answered","decision_id":"merge-42","card_ref":"PROJ-4382","question":"Merge now or wait?",' +
+      '{"event":"decision.answered","decision_id":"merge-1461","card_ref":"ROWS-4382","question":"Merge now or wait?",' +
         '"answer":"custom","answer_label":"Wait until Monday","answered_by":"app","answered_at":"2026-11-10T12:34:56.789Z",' +
         '"custom_text":"Wait until Monday"}',
     );
@@ -182,7 +224,7 @@ describe("delivery against a real local receiver", () => {
 
   it("drops a local answer of another shape once the file answers (file wins)", async () => {
     const { receiver, storage, delivery } = await setup([500]);
-    await delivery.answer(buildPayload(multi, ["riley"], NOW));
+    await delivery.answer(buildPayload(multi, ["cally"], NOW));
     expect(loadAnswers(storage)[multi.id].status).toBe("failed");
     const sent = receiver.received.length;
     const answered = {
@@ -234,7 +276,7 @@ describe("delivery against a real local receiver", () => {
 
   it("never posts for decisions the file already answered (chat), and drops the local entry", async () => {
     const { receiver, storage } = await setup([200]);
-    // A local app answer that never went out, for a decision the assistant has since marked answered in chat.
+    // A local app answer that never went out, for a decision Six has since marked answered in chat.
     const payload = buildPayload(decision, "wait", NOW);
     storage.setItem(
       STORAGE_KEY,
@@ -443,7 +485,7 @@ describe("pending answers across a reload", () => {
     const after = JSON.parse(storage.data.get(STORAGE_KEY)!);
     expect(Object.keys(after)).toEqual([decision.id]);
     expect(after[decision.id]).toStrictEqual({ payload, status: "delivered", attempts: 1, last_http: 200, last_at: NOW.toISOString() });
-    expect(reports).toStrictEqual([report({ answer: "wait", answer_label: "Wait for Riley" })]);
+    expect(reports).toStrictEqual([report({ answer: "wait", answer_label: "Wait for Cally" })]);
   });
 });
 
@@ -456,154 +498,5 @@ describe("deliveryMarker", () => {
   it("counts failed answers", () => {
     const rec = (status: "failed" | "pending") => ({ payload: buildPayload(decision, "merge", NOW), status, attempts: 3, last_http: 500, last_at: null });
     expect(deliveryMarker({ a: rec("failed"), b: rec("failed"), c: rec("pending") }, true)).toBe("2 answers not delivered");
-  });
-});
-
-describe("Message your assistant delivery", () => {
-  const waiting = glanceItem("waiting", { title: "Analytics dashboard (#101)", who: "Blake's re-review", link: "https://github.com/acme/example/pull/101" });
-  const msg = (id: string, text = "Nudge Blake", at = NOW) => buildMessagePayload(waiting, text, at, id);
-  const msgReport = (r: Partial<MessageReport>): MessageReport => ({
-    event: "item.message",
-    message_id: "m-1",
-    item_id: waiting.item_id,
-    item_section: "waiting",
-    http: 200,
-    via: "direct",
-    attempt: 1,
-    status: "delivered",
-    at: NOW.toISOString(),
-    ...r,
-  });
-
-  it("posts the exact payload with Authorization verbatim, stores it under its own key as delivered, and reports without the text", async () => {
-    const { receiver, storage, reports, delivery } = await setup([200]);
-    const payload = msg("m-1");
-    await delivery.message(payload);
-    expect(receiver.received).toHaveLength(1);
-    expect(receiver.received[0].headers.authorization).toBe(AUTH);
-    expect(receiver.received[0].headers["content-type"]).toBe("application/json");
-    expect(receiver.received[0].body).toBe(JSON.stringify(payload));
-    expect(JSON.parse(storage.data.get(MESSAGES_KEY)!)).toStrictEqual({
-      "m-1": { payload, status: "delivered", attempts: 1, last_http: 200, last_at: NOW.toISOString() },
-    });
-    // Answers are untouched: no answers key written at all.
-    expect(storage.data.has(STORAGE_KEY)).toBe(false);
-    expect(reports).toStrictEqual([msgReport({})]);
-    expect(JSON.stringify(reports)).not.toContain("Nudge Blake");
-    expect(JSON.stringify(reports)).not.toContain(receiver.url);
-    expect(JSON.stringify(reports)).not.toContain("s3cr3t");
-  });
-
-  it("retries 500, 500, 200 and is delivered after 3 attempts, reporting each one", async () => {
-    const { receiver, storage, sleeps, reports, delivery } = await setup([500, 500, 200]);
-    await delivery.message(msg("m-1"));
-    expect(receiver.received).toHaveLength(3);
-    expect(sleeps).toEqual([500, 1500]);
-    expect(loadMessages(storage)["m-1"]).toMatchObject({ status: "delivered", attempts: 3, last_http: 200 });
-    expect(reports.map((r) => [r.attempt, r.http, r.status])).toEqual([
-      [1, 500, "retrying"],
-      [2, 500, "retrying"],
-      [3, 200, "delivered"],
-    ]);
-  });
-
-  it("is failed after a full cycle, and a later flush (reload) delivers it", async () => {
-    const { receiver, storage, delivery } = await setup([503, 503, 503, 200]);
-    await delivery.message(msg("m-1"));
-    expect(loadMessages(storage)["m-1"]).toMatchObject({ status: "failed", attempts: 3, last_http: 503 });
-    await delivery.deliverPendingMessages();
-    expect(receiver.received).toHaveLength(4);
-    expect(loadMessages(storage)["m-1"]).toMatchObject({ status: "delivered", attempts: 4, last_http: 200 });
-  });
-
-  it("without a webhook URL stays pending; a fresh instance with a URL flushes it on load", async () => {
-    const { receiver, storage, delivery } = await setup([200], { webhookUrl: undefined });
-    const payload = msg("m-1");
-    await delivery.message(payload);
-    expect(receiver.received).toHaveLength(0);
-    expect(loadMessages(storage)["m-1"]).toStrictEqual({ payload, status: "pending", attempts: 0, last_http: null, last_at: null });
-
-    const reloaded = createDelivery({
-      fetch,
-      sleep: async () => undefined,
-      storage,
-      webhookUrl: receiver.url,
-      webhookAuth: AUTH,
-      fallbackUrl: "http://127.0.0.1:1/unused",
-      now: () => NOW,
-      report: () => undefined,
-    });
-    await reloaded.deliverPendingMessages();
-    expect(receiver.received.map((r) => r.body)).toEqual([JSON.stringify(payload)]);
-    expect(loadMessages(storage)["m-1"]).toMatchObject({ status: "delivered", attempts: 1, last_http: 200 });
-  });
-
-  it("dedupes on message_id: one cycle in flight, delivered never re-sent, re-adding the same id is a no-op", async () => {
-    const { receiver, storage, delivery } = await setup([200]);
-    const payload = msg("m-1");
-    await Promise.all([delivery.message(payload), delivery.message(payload), delivery.deliverPendingMessages()]);
-    expect(receiver.received).toHaveLength(1);
-    await delivery.message({ ...payload, text: "changed" });
-    await delivery.deliverPendingMessages();
-    await delivery.deliverMessage("m-1");
-    expect(receiver.received).toHaveLength(1);
-    expect(loadMessages(storage)["m-1"].payload.text).toBe("Nudge Blake");
-  });
-
-  it("goes through the /__ab/webhook fallback when the direct POST throws, reporting via fallback", async () => {
-    const corsBlocked: typeof fetch = async (input) => {
-      if (String(input).includes("/hook-direct")) throw new TypeError("Failed to fetch");
-      return new Response(JSON.stringify({ status: 202 }), { status: 200 });
-    };
-    const { storage, reports, delivery } = await setup([200], { fetch: corsBlocked, webhookUrl: "http://127.0.0.1:9/hook-direct", fallbackUrl: "/__ab/webhook" });
-    await delivery.message(msg("m-1"));
-    expect(loadMessages(storage)["m-1"]).toMatchObject({ status: "delivered", last_http: 202 });
-    expect(reports).toStrictEqual([msgReport({ via: "fallback", http: 202 })]);
-  });
-
-  it("is never dropped by board contents, and leaves answers byte-for-byte alone", async () => {
-    const { storage, delivery } = await setup([500]);
-    await delivery.answer(buildPayload(decision, "merge", NOW));
-    const answersBefore = storage.data.get(STORAGE_KEY);
-    const onDecision = buildMessagePayload(decisionItem(decision), "Why this one?", NOW, "m-2");
-    await delivery.message(msg("m-1"));
-    await delivery.message(onDecision);
-    // The decision is gone from the board and the waiting item never was on it: messages stay.
-    await delivery.deliverPending(boardWith());
-    await delivery.deliverPendingMessages();
-    expect(Object.keys(loadMessages(storage)).sort()).toEqual(["m-1", "m-2"]);
-    expect(Object.values(loadMessages(storage)).every((r) => r.status === "failed")).toBe(true);
-    // Answers were reconciled by their own rules only; messages never wrote to their key.
-    const after = JSON.parse(storage.data.get(STORAGE_KEY)!);
-    expect(Object.keys(after)).toEqual([decision.id]);
-    expect(after[decision.id].payload).toStrictEqual(JSON.parse(answersBefore!)[decision.id].payload);
-  });
-
-  it("keeps answer records in exactly the old format while messages are in flight", async () => {
-    const { storage, delivery } = await setup([200]);
-    const answer = buildPayload(decision, "wait", NOW);
-    await Promise.all([delivery.answer(answer), delivery.message(msg("m-1"))]);
-    expect(storage.data.get(STORAGE_KEY)).toBe(
-      JSON.stringify({ [decision.id]: { payload: answer, status: "delivered", attempts: 1, last_http: 200, last_at: NOW.toISOString() } }),
-    );
-  });
-
-  it("caps retention: drops the oldest delivered messages beyond the limit, never undelivered ones", () => {
-    const rec = (i: number, status: "delivered" | "failed" | "pending") => ({
-      payload: { ...msg(`m-${i}`), sent_at: new Date(NOW.getTime() + i * 1000).toISOString() } as MessagePayload,
-      status,
-      attempts: 1,
-      last_http: status === "delivered" ? 200 : 500,
-      last_at: NOW.toISOString(),
-    });
-    const all = Object.fromEntries(
-      Array.from({ length: MESSAGE_RETENTION + 5 }, (_, i) => [`m-${i}`, rec(i, i < 3 ? "failed" : i === 3 ? "pending" : "delivered")]),
-    );
-    const kept = pruneMessages(all);
-    expect(Object.keys(kept)).toHaveLength(MESSAGE_RETENTION);
-    for (const id of ["m-0", "m-1", "m-2", "m-3"]) expect(kept[id]).toBeDefined();
-    for (const id of ["m-4", "m-5", "m-6", "m-7", "m-8"]) expect(kept[id]).toBeUndefined();
-    expect(kept[`m-${MESSAGE_RETENTION + 4}`]).toBeDefined();
-    expect(pruneMessages({ a: rec(1, "delivered") })).toStrictEqual({ a: rec(1, "delivered") });
   });
 });

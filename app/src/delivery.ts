@@ -1,7 +1,8 @@
 import type { Board, Choice, Decision } from "./data/types";
-import type { MessagePayload } from "./messages";
+import { MESSAGE_SECTIONS, type MessagePayload } from "./messages";
+import { wasReraised } from "./visibility";
 
-// App answers live in localStorage under this key until the board file records an answer for the decision.
+// App answers live here until the file answers or re-raises the decision.
 export const STORAGE_KEY = "action-board:app-answers";
 // Vite dev-server route (see vite.config.ts) that forwards the payload server-side when CORS blocks the browser.
 export const FALLBACK_PATH = "/__ab/webhook";
@@ -12,7 +13,7 @@ export const DELIVERY_LOG_PATH = "/__ab/delivery-log";
 export const CLEAR_PATH = "/__ab/clear";
 // One delivery cycle: three tries, waiting this long before each.
 export const RETRY_DELAYS_MS = [0, 500, 1500];
-// "Message <assistant>" notes live here, separate from answers and never dropped because of board contents.
+// "Message Six" notes live here, separate from answers and never dropped because of board contents.
 export const MESSAGES_KEY = "action-board:messages";
 // Delivered notes beyond this many are dropped, oldest first; undelivered ones are always kept.
 export const MESSAGE_RETENTION = 200;
@@ -23,12 +24,13 @@ export type WebhookPayload = {
   decision_id: string;
   card_ref: string | null;
   question: string;
+  title?: string;
 } & Choice & {
   answered_by: "app";
   answered_at: string;
 };
 
-// "Explain this better" on a card: asks the assistant to reword the decision. Never stored and never answers it.
+// "Explain this better" on a card: asks Six to reword the decision. Never stored and never answers it.
 export type ClarifyPayload = {
   event: "decision.clarify";
   decision_id: string;
@@ -37,7 +39,7 @@ export type ClarifyPayload = {
   clicked_at: string;
 };
 
-// "Not relevant anymore" on a card: tells the assistant the decision no longer matters; the app then clears it
+// "Not relevant anymore" on a card: tells Six the decision no longer matters; the app then clears it
 // through /__ab/clear. Never stored and never answers it.
 export type NotRelevantPayload = {
   event: "decision.not_relevant";
@@ -46,15 +48,12 @@ export type NotRelevantPayload = {
   cleared_at: string;
 };
 
-// What the user picked in the app: one option id, several option ids (multiSelect), or their own text.
+// What Ethan picked in the app: one option id, several option ids (multiSelect), or his own text.
 export type AppChoice = string | string[] | { custom: string };
 
-const customAllowed = (d: Decision) => d.allowCustom !== false;
-
-// Turns an app pick into the answer fields, validated against the decision. Throws on anything invalid.
+// Validates option picks against the decision and accepts nonblank custom text for any decision.
 export function toChoice(decision: Decision, pick: AppChoice): Choice {
   if (typeof pick === "object" && !Array.isArray(pick)) {
-    if (!customAllowed(decision)) throw new Error(`Custom answers are off for ${decision.id}`);
     const text = pick.custom.trim();
     if (!text) throw new Error("Custom answer is blank");
     return { answer: "custom", answer_label: text, custom_text: text };
@@ -81,7 +80,7 @@ export function choiceText(choice: Choice): string {
 
 export type DeliveryStatus = "pending" | "delivered" | "failed";
 
-// One stored webhook delivery. Answers and messages use the same record shape under different keys.
+// One stored webhook delivery.
 export type DeliveryRecord<P> = {
   payload: P;
   status: DeliveryStatus;
@@ -109,7 +108,7 @@ type Outcome = {
   at: string;
 };
 
-// One POST attempt, as written to the delivery log. Never carries the webhook URL, auth or message text.
+// One POST attempt, as written to the delivery log. Never carries the webhook URL, auth or custom text.
 export type AnswerReport = {
   event: "decision.answered";
   decision_id: string;
@@ -173,6 +172,7 @@ export function buildPayload(decision: Decision, pick: AppChoice, now: Date): We
     answered_by: "app",
     answered_at: now.toISOString(),
     ...("custom_text" in choice ? { custom_text: choice.custom_text } : {}),
+    ...("custom_text" in choice && decision.title?.trim() ? { title: decision.title } : {}),
   } as WebhookPayload;
 }
 
@@ -216,18 +216,17 @@ export function loadMessages(storage: KeyValueStorage): AppMessages {
   return loadRecords<MessageRecord>(storage, MESSAGES_KEY);
 }
 
-export function saveMessages(storage: KeyValueStorage, messages: AppMessages): void {
+function saveMessages(storage: KeyValueStorage, messages: AppMessages): void {
   storage.setItem(MESSAGES_KEY, JSON.stringify(messages));
 }
 
-// Drops local entries the file has taken over: the file answered the decision, or the decision is gone
-// from the file and its webhook already went out.
+// A re-raise supersedes any local answer for the previous version. A missing card only drops delivered answers.
 export function reconcile(answers: AppAnswers, board: Board): AppAnswers {
   const byId = new Map(board.decisions.map((d) => [d.id, d]));
   const kept: AppAnswers = {};
   for (const [id, rec] of Object.entries(answers)) {
     const d = byId.get(id);
-    if (d?.answer) continue;
+    if (d && (d.answer || wasReraised(d, rec?.payload?.answered_at))) continue;
     if (!d && rec.status === "delivered") continue;
     kept[id] = rec;
   }
@@ -235,7 +234,7 @@ export function reconcile(answers: AppAnswers, board: Board): AppAnswers {
 }
 
 // Keeps at most `max` messages by dropping the oldest delivered ones. Undelivered messages are never dropped.
-export function pruneMessages(messages: AppMessages, max = MESSAGE_RETENTION): AppMessages {
+function pruneMessages(messages: AppMessages, max = MESSAGE_RETENTION): AppMessages {
   const entries = Object.entries(messages);
   const excess = entries.length - max;
   if (excess <= 0) return messages;
@@ -312,7 +311,8 @@ export function createDelivery(deps: DeliveryDeps) {
     load: () => Record<string, DeliveryRecord<P>>,
     save: (recs: Record<string, DeliveryRecord<P>>) => void,
     onChange: ((recs: Record<string, DeliveryRecord<P>>) => void) | undefined,
-    describe: (id: string, payload: P) => Omit<AnswerReport, keyof Outcome> | Omit<MessageReport, keyof Outcome>,
+    describe: (id: string, payload: P) =>
+      Omit<AnswerReport, keyof Outcome> | Omit<MessageReport, keyof Outcome>,
   ) {
     const inFlight = new Set<string>();
 
@@ -321,27 +321,32 @@ export function createDelivery(deps: DeliveryDeps) {
       onChange?.(recs);
     }
 
-    function update(id: string, fn: (rec: DeliveryRecord<P>) => DeliveryRecord<P>) {
+    function update(id: string, body: string, fn: (rec: DeliveryRecord<P>) => DeliveryRecord<P>) {
       const recs = load();
-      if (!recs[id]) return;
+      // A reply to an earlier version cannot update a replacement answer for the same decision.
+      if (JSON.stringify(recs[id]?.payload) !== body) return;
       write({ ...recs, [id]: fn(recs[id]) });
     }
 
     // Runs one delivery cycle for a stored record. Without a webhook URL it leaves the record pending.
     async function deliver(id: string): Promise<void> {
-      if (!deps.webhookUrl || inFlight.has(id)) return;
-      inFlight.add(id);
+      if (!deps.webhookUrl) return;
+      const initial = load()[id];
+      if (!initial || initial.status === "delivered") return;
+      const body = JSON.stringify(initial.payload);
+      if (inFlight.has(body)) return;
+      inFlight.add(body);
       try {
         for (let i = 0; i < delays.length; i++) {
           if (delays[i] > 0) await deps.sleep(delays[i]);
           const rec = load()[id];
-          if (!rec || rec.status === "delivered") return;
-          const { http, via } = await post(JSON.stringify(rec.payload));
+          if (!rec || rec.status === "delivered" || JSON.stringify(rec.payload) !== body) return;
+          const { http, via } = await post(body);
           const ok = http !== null && http >= 200 && http < 300;
           const last = i === delays.length - 1;
           const at = now().toISOString();
           let attempt = rec.attempts + 1;
-          update(id, (r) => {
+          update(id, body, (r) => {
             attempt = r.attempts + 1;
             return {
               ...r,
@@ -351,11 +356,11 @@ export function createDelivery(deps: DeliveryDeps) {
               status: ok ? "delivered" : last ? "failed" : r.status,
             };
           });
-          report({ ...describe(id, rec.payload), http, via, attempt, status: ok ? "delivered" : last ? "failed" : "retrying", at } as DeliveryReport);
+          report({ ...describe(id, rec.payload), http, via, attempt, status: ok ? "delivered" : last ? "failed" : "retrying", at });
           if (ok) return;
         }
       } finally {
-        inFlight.delete(id);
+        inFlight.delete(body);
       }
     }
 
@@ -373,7 +378,7 @@ export function createDelivery(deps: DeliveryDeps) {
     () => loadMessages(deps.storage),
     (recs) => saveMessages(deps.storage, recs),
     deps.onMessagesChange,
-    (id, p) => ({ event: "item.message", message_id: id, item_id: p.item_id, item_section: p.item_section }),
+    (id, p) => ({ event: p.event, message_id: id, item_id: p.item_id, item_section: p.item_section }),
   );
 
   // Stores a new app answer as pending, then delivers it.
@@ -386,11 +391,16 @@ export function createDelivery(deps: DeliveryDeps) {
     return answers.deliver(payload.decision_id);
   }
 
-  // Drops answers the file has taken over, then retries everything still pending or failed.
-  async function deliverPending(board: Board): Promise<void> {
+  function pruneAnswers(board: Board): AppAnswers {
     const before = loadAnswers(deps.storage);
     const recs = reconcile(before, board);
     if (Object.keys(recs).length !== Object.keys(before).length) answers.write(recs);
+    return recs;
+  }
+
+  // Prune superseded answers before checking which deliveries can be retried.
+  async function deliverPending(board: Board): Promise<void> {
+    const recs = pruneAnswers(board);
     const due = Object.entries(recs).filter(([, r]) => r.status !== "delivered");
     await Promise.all(due.map(([id]) => answers.deliver(id)));
   }
@@ -408,7 +418,10 @@ export function createDelivery(deps: DeliveryDeps) {
 
   // Retries every message still pending or failed. Messages are never dropped because of board contents.
   async function deliverPendingMessages(): Promise<void> {
-    const due = Object.entries(loadMessages(deps.storage)).filter(([, r]) => r && r.status !== "delivered" && r.payload);
+    const due = Object.entries(loadMessages(deps.storage)).filter(([, r]) =>
+      r?.payload?.event === "item.message" &&
+      MESSAGE_SECTIONS.has(r.payload.item_section) &&
+      r.status !== "delivered");
     await Promise.all(due.map(([id]) => messages.deliver(id)));
   }
 
@@ -434,5 +447,5 @@ export function createDelivery(deps: DeliveryDeps) {
   // "Not relevant anymore". Nothing is stored; the caller clears the card only when this is ok.
   const notRelevant = (payload: NotRelevantPayload): Promise<NotRelevantResult> => sendOnce(payload);
 
-  return { answer, clarify, notRelevant, deliver: answers.deliver, deliverPending, message, deliverMessage: messages.deliver, deliverPendingMessages };
+  return { answer, message, deliverPendingMessages, clarify, notRelevant, deliver: answers.deliver, pruneAnswers, deliverPending };
 }

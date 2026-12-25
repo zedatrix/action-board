@@ -1,8 +1,7 @@
-// When a decision card came in: the newer of created_at and updated_at, in the board's time zone (TIME_ZONE).
+// When a decision card came in: the newer of created_at and updated_at, in Eastern time.
 // "added 9:14 AM" today, "updated Nov 12, 2:40 PM" on another day, "added Nov 12, 2025, 2:40 PM" in another year.
-import { TIME_ZONE } from "./config";
 
-const ZONE = TIME_ZONE;
+const ZONE = "America/New_York";
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, ...o });
 const TIME = fmt({ hour: "numeric", minute: "2-digit" });
 const DAY = fmt({ year: "numeric", month: "numeric", day: "numeric" });
@@ -20,7 +19,7 @@ export type Stamp = {
   iso: string;
   // "9:14 AM" or "Nov 12, 2:40 PM".
   when: string;
-  // Full date and time in the board's zone, for the tooltip: "Thu, Nov 12, 2026, 11:30 PM EST".
+  // Full Eastern date and time, for the tooltip: "Thu, Nov 12, 2026, 11:30 PM EST".
   full: string;
 };
 
@@ -42,7 +41,7 @@ export function stampOf(d: { created_at?: unknown; updated_at?: unknown }, now: 
   return { verb, iso, when: plain(when), full: plain(FULL.format(t)) };
 }
 
-// The board header's date, "Fri 13 Nov": today in the board's zone, so it rolls at midnight there like the stamps.
+// The board header's date, "Fri 13 Nov": today in Eastern time, so it rolls at midnight Eastern like the stamps.
 const HEADER = new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, weekday: "short", day: "numeric", month: "short" });
 export const headerDate = (now: Date): string => HEADER.format(now);
 

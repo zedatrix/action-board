@@ -1,6 +1,8 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { Todo } from "./data/types";
-import { linkify } from "./linkify";
+import { firstUrl, linkify } from "./linkify";
+import type { BoardItem } from "./messages";
+import { searchId } from "./search";
 import type { Send, TodoAction } from "./todoActions";
 import { isDone, nextPriority, openSubtasks, subtaskProgress, TODO_PRIORITIES } from "./todos";
 
@@ -11,9 +13,22 @@ type Props = {
   expanded: boolean;
   onToggle: (id: string) => void;
   send: Send;
+  renderMessage?: (item: BoardItem) => ReactNode;
 };
 
-export function TodoItem({ todo, items, expanded, onToggle, send }: Props) {
+function todoMessageItem(todo: Todo): BoardItem {
+  const link = firstUrl(`${todo.name} ${todo.description ?? ""}`);
+  return {
+    item_section: "todo",
+    item_id: todo.id,
+    item_title: todo.name,
+    item_status: todo.priority,
+    ...(link && { item_link: link }),
+    item_context: ["Board to-do list.", todo.description, ...todo.comments.map((c) => `${c.author}: ${c.text}`)].filter(Boolean).join(" "),
+  };
+}
+
+export function TodoItem({ todo, items, expanded, onToggle, send, renderMessage }: Props) {
   const [busy, setBusy] = useState(false);
   const run = async (body: TodoAction) => {
     if (busy) return;
@@ -21,20 +36,36 @@ export function TodoItem({ todo, items, expanded, onToggle, send }: Props) {
     await send(body);
     setBusy(false);
   };
-  const done = isDone(todo);
+  if (isDone(todo)) {
+    return (
+      <li className="todo todo-done-row" data-search-id={searchId("todo", todo.id)} data-todo-id={todo.id} data-done>
+        <span className="todo-title">{todo.name}</span>
+        <button
+          type="button"
+          className="not-relevant-btn"
+          aria-label={`Reopen ${todo.name}`}
+          disabled={busy}
+          onClick={() => void run({ action: "reopen", id: todo.id })}
+        >
+          Reopen
+        </button>
+        {renderMessage?.(todoMessageItem(todo))}
+      </li>
+    );
+  }
   const progress = subtaskProgress(items, todo.id);
   const n = todo.comments.length;
 
   return (
-    <li className="todo" data-todo-id={todo.id} data-priority={todo.priority} data-done={done || undefined}>
+    <li className="todo" data-search-id={searchId("todo", todo.id)} data-todo-id={todo.id} data-priority={todo.priority}>
       <div className="todo-row">
         <input
           type="checkbox"
           className="todo-check"
           aria-label={`Complete ${todo.name}`}
-          checked={done}
+          checked={false}
           disabled={busy}
-          onChange={() => void run({ action: done ? "reopen" : "done", id: todo.id })}
+          onChange={() => void run({ action: "done", id: todo.id })}
         />
         <button type="button" className="todo-name" aria-expanded={expanded} onClick={() => onToggle(todo.id)}>
           {todo.priority === "urgent" && (
@@ -66,19 +97,15 @@ export function TodoItem({ todo, items, expanded, onToggle, send }: Props) {
             </span>
           )}
         </div>
-        {done && (
-          <button type="button" className="not-relevant-btn todo-reopen" disabled={busy} onClick={() => void run({ action: "reopen", id: todo.id })}>
-            Reopen
-          </button>
-        )}
+        {renderMessage?.(todoMessageItem(todo))}
       </div>
-      {expanded && <TodoDetails todo={todo} items={items} send={send} />}
+      {expanded && <TodoDetails todo={todo} items={items} send={send} renderMessage={renderMessage} />}
     </li>
   );
 }
 
 // The expanded to-do: name, description, priority, subtasks and comments, each saved as it changes.
-function TodoDetails({ todo, items, send }: { todo: Todo; items: Todo[]; send: Send }) {
+function TodoDetails({ todo, items, send, renderMessage }: Pick<Props, "todo" | "items" | "send" | "renderMessage">) {
   const id = todo.id;
   // Typed but not yet saved; null shows the to-do's own value (so live updates show through).
   const [name, setName] = useState<string | null>(null);
@@ -136,7 +163,7 @@ function TodoDetails({ todo, items, send }: { todo: Todo; items: Todo[]; send: S
       <label className="todo-field">
         <span className="todo-label">Description</span>
         <textarea
-          className="composer-input"
+          className="todo-description"
           value={description ?? todo.description ?? ""}
           maxLength={4000}
           onChange={(e) => setDescription(e.target.value)}
@@ -168,7 +195,7 @@ function TodoDetails({ todo, items, send }: { todo: Todo; items: Todo[]; send: S
           {subs.length > 0 && (
             <ul className="todo-subtasks">
               {subs.map((s) => (
-                <li key={s.id} className="todo-subtask">
+                <li key={s.id} className="todo-subtask" data-search-id={searchId("todo", s.id)} data-todo-id={s.id}>
                   <label>
                     <input
                       type="checkbox"
@@ -179,6 +206,7 @@ function TodoDetails({ todo, items, send }: { todo: Todo; items: Todo[]; send: S
                     />
                     <span>{s.name}</span>
                   </label>
+                  {renderMessage?.(todoMessageItem(s))}
                 </li>
               ))}
             </ul>

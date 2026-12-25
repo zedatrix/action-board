@@ -1,18 +1,10 @@
-// Headless check of one app answer, or one "Message your assistant" note, against an already-running board (for example the
-// board started by start.sh). Opens the board in a fresh Chrome profile and reports how the webhook POST
-// was delivered: the browser's direct POST to the webhook, or the /__ab/webhook dev-server fallback.
+// Headless check of one app answer against an already-running board. Opens a fresh Chrome profile
+// and reports whether delivery used the direct webhook POST or the /__ab/webhook fallback.
 //
 //   node e2e/webhook-check.mjs --url http://127.0.0.1:8085 --id <decision_id> [--option <option_id>]
-//   node e2e/webhook-check.mjs --url http://127.0.0.1:8085 --message <item_id> --text <text> [--section <section>]
-//   node e2e/webhook-check.mjs --url http://127.0.0.1:8085 --message-title <title> --text <text> [--section <section>]
 //
-// Answer mode clicks an option on one card. Message mode opens the composer on the item whose data-item-id
-// (or title) matches, types --text, presses Send and waits for the stored message to be delivered or failed.
-// --section (decision, waiting, others, tickets) picks between items that share an item_id; default: first match.
-//
-// The webhook URL and Authorization value are secrets. This script never prints a URL other than the
-// board origin (and the item_id it was asked about, which is board data), nor headers, bodies, env values
-// or the stored payload. Prints one JSON line. Exit 0 if delivered, 1 otherwise.
+// The script masks webhook URLs and keeps headers, bodies, env values and the stored payload private.
+// Prints one JSON line. Exit 0 if delivered, 1 otherwise.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,7 +12,6 @@ import { parseArgs } from "node:util";
 import puppeteer from "puppeteer-core";
 
 const STORAGE_KEY = "action-board:app-answers";
-const MESSAGES_KEY = "action-board:messages";
 const FALLBACK_PATH = "/__ab/webhook";
 const BOARD_PATH = "/__ab/board";
 const WAIT_MS = 20000;
@@ -28,25 +19,16 @@ const CHROME =
   process.env.CHROME_PATH ||
   (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome");
 
-const USAGE = [
-  "Usage: node e2e/webhook-check.mjs --url http://127.0.0.1:8085 --id <decision_id> [--option <option_id>]",
-  "       node e2e/webhook-check.mjs --url http://127.0.0.1:8085 --message <item_id> --text <text> [--section <section>]",
-  "       node e2e/webhook-check.mjs --url http://127.0.0.1:8085 --message-title <title> --text <text> [--section <section>]",
-].join("\n");
+const USAGE = "Usage: node e2e/webhook-check.mjs --url http://127.0.0.1:8085 --id <decision_id> [--option <option_id>]";
 
 const { values: opts } = parseArgs({
   options: {
     url: { type: "string" },
     id: { type: "string" },
     option: { type: "string" },
-    message: { type: "string" },
-    "message-title": { type: "string" },
-    text: { type: "string" },
-    section: { type: "string" },
   },
 });
-const messageMode = opts.message !== undefined || opts["message-title"] !== undefined;
-if (!opts.url || (messageMode ? !opts.text?.trim() || (opts.message && opts["message-title"]) : !opts.id)) {
+if (!opts.url || !opts.id) {
   console.error(USAGE);
   process.exit(2);
 }
@@ -64,32 +46,18 @@ const isBoard = (u) => {
 // Replaces every http(s) URL that is not on the board origin with "<webhook>".
 const mask = (text) => String(text).replace(/https?:\/\/[^\s'"`<>()]+/g, (u) => (isBoard(u) ? u : "<webhook>"));
 
-const result = messageMode
-  ? {
-      item_id: opts.message ?? null,
-      item_section: opts.section ?? null,
-      status: null,
-      attempts: 0,
-      last_http: null,
-      direct: { attempted: false, ok: false, http: null, error: null },
-      fallback: { attempted: false, http: null },
-      delivered_via: null,
-      item_still_present: false,
-      sent_shown: false,
-      cors_console_messages: [],
-    }
-  : {
-      decision_id: opts.id,
-      card_hidden: false,
-      status: null,
-      attempts: 0,
-      last_http: null,
-      direct: { attempted: false, ok: false, http: null, error: null },
-      fallback: { attempted: false, http: null },
-      delivered_via: null,
-      cors_console_messages: [],
-      header_marker: null,
-    };
+const result = {
+  decision_id: opts.id,
+  card_hidden: false,
+  status: null,
+  attempts: 0,
+  last_http: null,
+  direct: { attempted: false, ok: false, http: null, error: null },
+  fallback: { attempted: false, http: null },
+  delivered_via: null,
+  cors_console_messages: [],
+  header_marker: null,
+};
 
 // Always a throwaway profile, never the user's own Chrome profile or its localStorage.
 const profile = mkdtempSync(join(tmpdir(), "ab-webhook-check-"));
@@ -204,83 +172,8 @@ async function checkAnswer() {
   summarizeNetwork(requests);
 }
 
-async function checkMessage() {
-  const page = await launch();
-  const requests = trackNetwork(page);
-  await page.goto(boardUrl.href, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("[data-item-id]", { timeout: WAIT_MS });
-
-  // Index of the first item root matching --message (item_id) or --message-title, and --section if given.
-  const find = (want) =>
-    page.$$eval(
-      "[data-item-id]",
-      (roots, want) => {
-        const titleOf = (root) => {
-          const t = root.querySelector(".question, .item .title");
-          if (!t) return "";
-          return [...t.childNodes]
-            .filter((n) => !(n.nodeType === 1 && n.classList.contains("tid")))
-            .map((n) => n.textContent)
-            .join("")
-            .trim();
-        };
-        const i = roots.findIndex(
-          (r) =>
-            (want.section === null || r.dataset.itemSection === want.section) &&
-            (want.id !== null ? r.dataset.itemId === want.id : titleOf(r) === want.title),
-        );
-        return i < 0 ? null : { index: i, item_id: roots[i].dataset.itemId, item_section: roots[i].dataset.itemSection };
-      },
-      want,
-    );
-  const want = { id: opts.message ?? null, title: opts["message-title"]?.trim() ?? null, section: opts.section ?? null };
-  // The board may still be on the bundled copy for a moment; give the live feed a chance to land.
-  let target = null;
-  for (const end = Date.now() + 5000; !target && Date.now() < end; await sleep(200)) target = await find(want);
-  if (!target) throw new Error(`no board item matches ${want.id !== null ? `item_id ${want.id}` : `title "${want.title}"`}${want.section ? ` in ${want.section}` : ""}`);
-  Object.assign(result, { item_id: target.item_id, item_section: target.item_section });
-
-  const root = (await page.$$("[data-item-id]"))[target.index];
-  await (await root.$(".msg-btn")).click();
-  const field = await root.waitForSelector("textarea", { timeout: WAIT_MS });
-  await field.type(opts.text);
-  await (await root.$('.composer button[type="submit"]')).click();
-
-  // Fresh profile: the newest message about this item is the one just sent. Only status fields are read.
-  await waitForDelivery(page, () =>
-    page.evaluate(
-      (key, id, section) => {
-        try {
-          const recs = Object.values(JSON.parse(localStorage.getItem(key) ?? "{}")).filter(
-            (r) => r?.payload?.item_id === id && r.payload.item_section === section,
-          );
-          const r = recs.sort((a, b) => (a.payload.sent_at < b.payload.sent_at ? 1 : -1))[0];
-          return r ? { status: r.status, attempts: r.attempts, last_http: r.last_http } : null;
-        } catch {
-          return null;
-        }
-      },
-      MESSAGES_KEY,
-      target.item_id,
-      target.item_section,
-    ),
-  );
-
-  const after = await page.$$eval(
-    "[data-item-id]",
-    (roots, t) => {
-      const r = roots.find((x) => x.dataset.itemId === t.item_id && x.dataset.itemSection === t.item_section);
-      return { present: Boolean(r), sent: /^Sent to .+ · /.test(r?.querySelector(".msg-status")?.textContent ?? "") };
-    },
-    target,
-  );
-  result.item_still_present = after.present;
-  result.sent_shown = after.sent;
-  summarizeNetwork(requests);
-}
-
 try {
-  await (messageMode ? checkMessage() : checkAnswer());
+  await checkAnswer();
 } catch (err) {
   error = mask(err?.message ?? err);
 } finally {

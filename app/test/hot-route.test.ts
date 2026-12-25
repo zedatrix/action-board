@@ -16,9 +16,9 @@ const A = "/* BOARD-JSON-START */";
 const Z = "/* BOARD-JSON-END */";
 const original = readFileSync(join(ROOT, "app/src/data/board.ts"), "utf8");
 
-const PR = "https://github.com/acme/example-api/pull/11764";
-const FEED_ONLY = "https://github.com/acme/example-web/pull/11900";
-const mine = { title: "Analytics for The dashboard", who: "Bob's re-review", link: PR };
+const PR = "https://github.com/ROWSHR/rows-backend/pull/1764";
+const FEED_ONLY = "https://github.com/ROWSHR/rows-frontend/pull/1900";
+const mine = { title: "Analytics for Judy", who: "Allen's re-review", link: PR };
 
 let root: string;
 let file: string;
@@ -81,7 +81,7 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
     body: typeof body === "string" ? body : JSON.stringify(body),
   }).then(async (r) => [r.status, await r.text()] as const);
 const ok = async (body: unknown) => {
-  const [status, text] = await post(body, { Origin: "http://board.localhost:8085" });
+  const [status, text] = await post(body, { Origin: "http://grok.board:8085" });
   expect([status, text]).toEqual([200, expect.any(String)]);
   const r = JSON.parse(text);
   expect(Object.keys(r)).toEqual(["ok", "mark", "changed"]);
@@ -114,13 +114,13 @@ const getLog = (query = "", headers: Record<string, string> = {}) =>
   fetch(`${base}${HOT_LOG_ROUTE}${query}`, { headers }).then(async (r) => ({ status: r.status, cache: r.headers.get("cache-control"), text: await r.text() }));
 
 describe("POST /__ab/hot", () => {
-  it("hot: runs ab hot --by user, writes the hot map, the glance PR and one event line", async () => {
+  it("hot: runs ab hot --by ethan, writes the hot map, the glance PR and one event line", async () => {
     const r = await ok({ url: PR, hot: true });
-    expect(HOT_BY).toBe("user");
-    expect(r).toEqual({ ok: true, mark: { hot: true, by: "user", at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/) }, changed: true });
+    expect(HOT_BY).toBe("ethan");
+    expect(r).toEqual({ ok: true, mark: { hot: true, by: "ethan", at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/) }, changed: true });
     expect(read().hot).toEqual({ [PR]: r.mark });
-    expect(read().glance.waiting).toEqual([{ ...mine, hot: true, hot_by: "user", hot_at: r.mark.at }]);
-    expect(logLines()).toEqual([{ at: r.mark.at, kind: "hot", url: PR, by: "user" }]);
+    expect(read().glance.waiting).toEqual([{ ...mine, hot: true, hot_by: "ethan", hot_at: r.mark.at }]);
+    expect(logLines()).toEqual([{ at: r.mark.at, kind: "hot", url: PR, by: "ethan" }]);
     expect(readFileSync(join(root, ".ab-log.jsonl"), "utf8")).toContain(`"op":"hot","link":"${PR}"`);
 
     // Already hot: nothing written, no event.
@@ -133,10 +133,10 @@ describe("POST /__ab/hot", () => {
   it("unhot keeps a hot:false entry; a trailing slash, query or fragment keys on the canonical URL", async () => {
     await ok({ url: PR, hot: true });
     const u = await ok({ url: `${PR}/?tab=files#top`, hot: false });
-    expect(u).toEqual({ ok: true, mark: { hot: false, by: "user", at: expect.any(String) }, changed: true });
+    expect(u).toEqual({ ok: true, mark: { hot: false, by: "ethan", at: expect.any(String) }, changed: true });
     expect(read().hot).toEqual({ [PR]: u.mark });
-    expect(read().glance.waiting).toEqual([{ ...mine, hot_by: "user", hot_at: u.mark.at }]);
-    expect(logLines().map((e) => [e.kind, e.url, e.by])).toEqual([["hot", PR, "user"], ["unhot", PR, "user"]]);
+    expect(read().glance.waiting).toEqual([{ ...mine, hot_by: "ethan", hot_at: u.mark.at }]);
+    expect(logLines().map((e) => [e.kind, e.url, e.by])).toEqual([["hot", PR, "ethan"], ["unhot", PR, "ethan"]]);
     expect((await ok({ url: PR, hot: false })).changed).toBe(false);
     expect(logLines()).toHaveLength(2);
   });
@@ -147,23 +147,24 @@ describe("POST /__ab/hot", () => {
     expect(r.changed).toBe(true);
     expect(read().hot).toEqual({ [FEED_ONLY]: r.mark });
     expect(read().glance).toEqual(glance);
-    expect(logLines()).toEqual([{ at: r.mark.at, kind: "hot", url: FEED_ONLY, by: "user" }]);
+    expect(logLines()).toEqual([{ at: r.mark.at, kind: "hot", url: FEED_ONLY, by: "ethan" }]);
   });
 
   it("refuses a client-chosen by and any other bad body with 400, without writing", async () => {
     for (const body of [
-      { url: PR, hot: true, by: "assistant" },
+      { url: PR, hot: true, by: "six" },
       { url: PR, hot: true, extra: 1 },
       { url: PR },
       { hot: true },
       { url: PR, hot: "yes" },
       { url: PR, hot: 1 },
       { url: 3, hot: true },
-      { url: "https://github.com/bad_owner/example-api/pull/1", hot: true },
-      { url: "http://github.com/acme/example-api/pull/1", hot: true },
-      { url: "https://github.com/acme/example-api/issues/1", hot: true },
-      { url: "https://example.com/acme/example-api/pull/1", hot: true },
-      { url: `${PR} --by assistant`, hot: true },
+      { url: "https://github.com/o/r/pull/1", hot: true },
+      { url: "http://github.com/ROWSHR/rows-backend/pull/1", hot: true },
+      { url: "https://github.com/ROWSHR/rows-backend/issues/1", hot: true },
+      { url: "https://example.com/ROWSHR/rows-backend/pull/1", hot: true },
+      { url: `${PR} --by six`, hot: true },
+      // Passes the route's check, refused by ab (exit 2).
       { url: `${PR}/files`, hot: true },
       [PR, true],
       null,
@@ -178,8 +179,8 @@ describe("POST /__ab/hot", () => {
     expect([get.status, await get.text()]).toEqual([405, NO]);
     const body = JSON.stringify({ url: PR, hot: true });
     await refused(403, () => raw("POST", HOT_ROUTE, "evil.example:8085", body));
-    await refused(403, () => raw("POST", HOT_ROUTE, "board.localhost.evil.example", body));
-    for (const origin of ["https://evil.example", "http://board.localhost.evil.example:8085", "null"])
+    await refused(403, () => raw("POST", HOT_ROUTE, "grok.board.evil.example", body));
+    for (const origin of ["https://evil.example", "http://grok.board.evil.example:8085", "null"])
       await refused(403, () => post({ url: PR, hot: true }, { Origin: origin }));
     await refused(415, () => post({ url: PR, hot: true }, { "Content-Type": "text/plain" }));
   });
@@ -198,9 +199,9 @@ describe("GET /__ab/hot-log", () => {
     const u = await ok({ url: PR, hot: false });
     const all = JSON.parse((await getLog()).text).events;
     expect(all).toEqual([
-      { at: h.mark.at, kind: "hot", url: PR, by: "user" },
-      { at: f.mark.at, kind: "hot", url: FEED_ONLY, by: "user" },
-      { at: u.mark.at, kind: "unhot", url: PR, by: "user" },
+      { at: h.mark.at, kind: "hot", url: PR, by: "ethan" },
+      { at: f.mark.at, kind: "hot", url: FEED_ONLY, by: "ethan" },
+      { at: u.mark.at, kind: "unhot", url: PR, by: "ethan" },
     ]);
     // Strictly after since.
     const after = await getLog(`?since=${encodeURIComponent(h.mark.at)}`);

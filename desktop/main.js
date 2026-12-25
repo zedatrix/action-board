@@ -1,35 +1,22 @@
 // Electron main process: wraps the Action Board (Vite dev server on :8085) in a desktop window,
 // with a dock badge for open cards, notifications for new ones, a global shortcut, and launch at login.
-const { app, BrowserWindow, Menu, nativeImage, Notification, globalShortcut, shell } = require("electron");
+const { app, BrowserWindow, Menu, MenuItem, Notification, globalShortcut, shell } = require("electron");
 const { execFile, spawn } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { createTracker, notificationFor, tabMenuItems } = require("./logic");
 
-const BOARD_DIR = process.env.ACTION_BOARD_HOME || (app.isPackaged
-  ? path.join(os.homedir(), "action-board")
-  : path.resolve(__dirname, ".."));
-function boardPort() {
-  if (process.env.ACTION_BOARD_PORT) return Number(process.env.ACTION_BOARD_PORT) || 8085;
-  try {
-    const settings = fs.readFileSync(path.join(BOARD_DIR, "app", ".env.local"), "utf8");
-    const port = [...settings.matchAll(/^ACTION_BOARD_PORT\s*=\s*["']?(\d+)/gm)].at(-1);
-    return Number(port?.[1]) || 8085;
-  } catch {
-    return 8085;
-  }
-}
-const BASE = (process.env.ACTION_BOARD_URL || `http://127.0.0.1:${boardPort()}`).replace(/\/+$/, "");
+const BASE = (process.env.ACTION_BOARD_URL || "http://localhost:8085").replace(/\/+$/, "");
 const BOARD_URL = BASE + "/__ab/board";
-const LAUNCHD_LABEL = "com.example.action-board";
-const ICON = nativeImage.createFromPath(path.join(__dirname, "icon", "icon.png"));
+const HOME = process.env.ACTION_BOARD_HOME || path.join(os.homedir(), "action-board");
+const LAUNCHD_LABEL = "com.ethan.actionboard";
 const SHORTCUT = "CommandOrControl+Shift+A";
 const POLL_MS = 3000;
 const RETRY_URL = "action-board://retry";
 
 // Keep everything inside ~/action-board/desktop. Packaged, __dirname is inside the .app, so use the repo copy.
-const USER_DATA = app.isPackaged ? path.join(BOARD_DIR, "desktop", ".userdata") : path.join(__dirname, ".userdata");
+const USER_DATA = app.isPackaged ? path.join(HOME, "desktop", ".userdata") : path.join(__dirname, ".userdata");
 app.setPath("userData", USER_DATA);
 app.setName("Action Board");
 
@@ -44,6 +31,7 @@ let win = null;
 let quitting = false;
 let serverUp = false;
 let starting = false;
+let recoveryPaused = false;
 let shortcutRegistered = false;
 let lastBadge = null;
 let lastFreshIds = [];
@@ -83,7 +71,7 @@ function kickstartLaunchd() {
 }
 
 function spawnVite() {
-  const appDir = path.join(BOARD_DIR, "app");
+  const appDir = path.join(HOME, "app");
   const vite = path.join(appDir, "node_modules", ".bin", "vite");
   if (!fs.existsSync(vite)) {
     console.log(`vite not found at ${vite}`);
@@ -91,7 +79,7 @@ function spawnVite() {
   }
   // GUI apps get a bare PATH; vite's shebang needs node.
   const PATH = ["/opt/homebrew/bin", "/usr/local/bin", process.env.PATH || "/usr/bin:/bin"].join(":");
-  const child = spawn(vite, ["--strictPort"], {
+  const child = spawn(vite, ["--port", "8085", "--strictPort"], {
     cwd: appDir,
     detached: true,
     stdio: "ignore",
@@ -105,10 +93,8 @@ function spawnVite() {
 // Reuse a running board; otherwise start it the way it runs today (launchd job, then vite directly).
 async function ensureServer() {
   if (await probe()) return true;
-  if (process.platform === "darwin") {
-    await kickstartLaunchd();
-    if (await waitUp(15000)) return true;
-  }
+  await kickstartLaunchd();
+  if (await waitUp(15000)) return true;
   spawnVite();
   return waitUp(20000);
 }
@@ -124,18 +110,20 @@ background:linear-gradient(90deg,#4f7cff,#ff5fa2);color:#fff;text-decoration:non
 }
 
 async function connect() {
+  win.loadURL(page("Starting the board...", `<p>Waiting for ${BASE}</p>`));
+  // A replacement renderer can show the waiting page while startup is already in progress.
   if (starting) return;
   starting = true;
-  win.loadURL(page("Starting the board...", `<p>Waiting for ${BASE}</p>`));
   serverUp = await ensureServer();
   starting = false;
+  if (quitting || win.isDestroyed() || recoveryPaused) return;
   if (serverUp) {
     win.loadURL(BASE);
   } else {
     win.loadURL(
       page(
         "The board did not start",
-        `<p>Nothing answered at ${BASE} after trying the launchd job (${LAUNCHD_LABEL}) and vite in ${path.join(BOARD_DIR, "app")}. ` +
+        `<p>Nothing answered at ${BASE} after trying the launchd job (${LAUNCHD_LABEL}) and vite in ${path.join(HOME, "app")}. ` +
           `Run ./start.sh in ~/action-board to see the error.</p><a href="${RETRY_URL}">Retry</a>`
       )
     );
@@ -161,12 +149,67 @@ function createWindow(show) {
     title: "Action Board",
     backgroundColor: "#0b0b10",
     show: false,
-    icon: ICON,
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
   win.on("page-title-updated", (e) => e.preventDefault());
-  win.webContents.on("did-finish-load", () => refreshTabMenu());
+  const contents = win.webContents;
+  contents.on("did-finish-load", () => refreshTabMenu());
   if (show) win.once("ready-to-show", () => win.show());
+
+  let reloads = [];
+  let retryTimer;
+  let hangTimer;
+  const clearRetry = () => {
+    clearTimeout(retryTimer);
+    retryTimer = undefined;
+  };
+  const clearHang = () => {
+    clearTimeout(hangTimer);
+    hangTimer = undefined;
+  };
+  const recover = () => {
+    clearRetry();
+    if (quitting || contents.isDestroyed() || recoveryPaused) return;
+
+    const now = performance.now();
+    reloads = reloads.filter((at) => now - at < 60_000);
+    if (reloads.length >= 3) {
+      recoveryPaused = true;
+      clearHang();
+      win.loadURL(page(
+        "The board could not reload",
+        `<p>Automatic reloads have stopped.</p><a href="${RETRY_URL}">Reload</a>`
+      ));
+      return;
+    }
+    reloads.push(now);
+    connect();
+  };
+
+  contents.on("render-process-gone", (_e, { reason }) => {
+    clearHang();
+    if (reason === "clean-exit") return;
+    console.log(`renderer process gone: ${reason}`);
+    recover();
+  });
+  contents.on("unresponsive", () => {
+    if (hangTimer || quitting || recoveryPaused) return;
+    hangTimer = setTimeout(() => {
+      // render-process-gone handles the reload and applies the shared limit.
+      if (!quitting && !recoveryPaused) contents.forcefullyCrashRenderer();
+    }, 10_000);
+  });
+  contents.on("responsive", clearHang);
+  contents.on("did-fail-load", (_e, errorCode, _description, _url, isMainFrame) => {
+    if (isMainFrame && errorCode !== -3 && !retryTimer && !quitting && !recoveryPaused) {
+      retryTimer = setTimeout(recover, 2_000);
+    }
+  });
+  contents.on("did-navigate", clearRetry);
+  contents.once("destroyed", () => {
+    clearRetry();
+    clearHang();
+  });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (isBoardUrl(url)) win.loadURL(url);
@@ -176,6 +219,8 @@ function createWindow(show) {
   win.webContents.on("will-navigate", (e, url) => {
     if (url === RETRY_URL || url === RETRY_URL + "/") {
       e.preventDefault();
+      clearRetry();
+      recoveryPaused = false;
       connect();
     } else if (!isBoardUrl(url)) {
       e.preventDefault();
@@ -238,7 +283,7 @@ function writeStatus(openCount) {
     lastFreshIds,
     shortcut: SHORTCUT,
     shortcutRegistered,
-    loginItem: process.platform === "darwin" ? app.getLoginItemSettings() : null,
+    loginItem: app.getLoginItemSettings(),
     notificationSupported: Notification.isSupported(),
     notificationsShown,
     lastNotificationEvent,
@@ -261,8 +306,7 @@ async function poll() {
     serverUp = true;
     const { count, badge, fresh } = tracker.update(board);
     if (count !== lastCount) {
-      if (app.dock) app.dock.setBadge(badge);
-      else app.setBadgeCount(count);
+      app.dock.setBadge(badge);
       lastBadge = badge;
       lastCount = count;
     }
@@ -297,15 +341,26 @@ function buildMenu(tabLabels = []) {
       },
     })),
   };
-  Menu.setApplicationMenu(
-    Menu.buildFromTemplate([
-      { role: "appMenu" },
-      { role: "editMenu" },
-      { role: "viewMenu" },
-      ...(items.length ? [go] : []),
-      { role: "windowMenu" },
-    ])
-  );
+  const menu = Menu.buildFromTemplate([
+    { role: "appMenu" },
+    { role: "editMenu", id: "edit" },
+    { role: "viewMenu" },
+    ...(items.length ? [go] : []),
+    { role: "windowMenu" },
+  ]);
+  const edit = menu.getMenuItemById("edit");
+  if (edit?.submenu) {
+    edit.submenu.append(new MenuItem({ type: "separator" }));
+    edit.submenu.append(new MenuItem({
+      label: "Search…   ⌘K",
+      // Leave Cmd-K and Ctrl-K to the renderer so it receives keydown even when a text field has focus.
+      click: () => {
+        showWindow();
+        win?.webContents.executeJavaScript("window.actionBoardSearch?.()").catch(() => {});
+      },
+    }));
+  }
+  Menu.setApplicationMenu(menu);
 }
 
 // After each page load, read the tab labels out of the page and rebuild the menu if they changed.
@@ -330,15 +385,13 @@ async function refreshTabMenu(attempt = 0) {
 }
 
 function launchedHidden() {
-  if (process.platform !== "darwin") return false;
   const s = app.getLoginItemSettings();
   return Boolean(s.wasOpenedAsHidden || s.wasOpenedAtLogin);
 }
 
 function start() {
   buildMenu();
-  if (app.dock && !ICON.isEmpty()) app.dock.setIcon(ICON);
-  if (app.isPackaged && process.platform === "darwin") app.setLoginItemSettings({ openAtLogin: true, openAsHidden: true });
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: true, openAsHidden: true });
 
   createWindow(!launchedHidden());
 

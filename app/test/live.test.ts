@@ -10,6 +10,7 @@ import { createServer, type ViteDevServer } from "vite";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { liveRoutes, watchBoard, watchTodos, type BoardSnapshot, type BoardWatcher, type TodosSnapshot, type TodosWatcher } from "../server/live";
 import type { Board, Todos } from "../src/data/types";
+import { isRepoQuery, repoPage } from "./feed-pr";
 import { createPrFeed, type FeedSnapshot, type Gh } from "../server/feed";
 import { emptyFeed, type PrFeed } from "../src/feedTypes";
 
@@ -17,8 +18,8 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const APP_DIR = join(ROOT, "app");
 const README = readFileSync(join(ROOT, "README.md"), "utf8");
 // The README's `ab raise` command, pointed at this checkout's bin/ab.mjs.
-const [raiseCmd] = [...README.matchAll(/```sh\n(node bin\/ab\.mjs raise [^\n]+)\n```/g)].map((m) => m[1]);
-const raise = (d: object) => `${raiseCmd.slice(0, raiseCmd.indexOf(" '")).replace("bin/ab.mjs", join(ROOT, "bin/ab.mjs"))} '${JSON.stringify(d)}'`;
+const [raiseCmd] = [...README.matchAll(/```sh\n(node ~\/action-board\/bin\/ab\.mjs raise [^\n]+)\n```/g)].map((m) => m[1]);
+const raise = (d: object) => `${raiseCmd.slice(0, raiseCmd.indexOf(" '")).replace("~/action-board", ROOT)} '${JSON.stringify(d)}'`;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function until<T>(fn: () => T | undefined | null | false, ms: number, what: string): Promise<T> {
@@ -52,7 +53,7 @@ const todosWith = (updated_at: string, ids: string[] = []): Todos => ({
 const cachedFeed: PrFeed = {
   ...emptyFeed(),
   fetched_at: "2026-11-26T12:00:00.000Z",
-  github: { ok: true, login: "alice", error: null, last_ok: "2026-11-26T12:00:00.000Z" },
+  github: { ok: true, login: "zed", error: null, last_ok: "2026-11-26T12:00:00.000Z" },
   rate_limit: { cost: 2, remaining: 4900, limit: 5000, resetAt: "2026-11-26T13:00:00Z", pages: 2 },
 };
 const feedSnap = (feed: PrFeed): FeedSnapshot => ({ feed, json: JSON.stringify(feed) });
@@ -178,6 +179,13 @@ describe("/__ab/events and /__ab/board on the Vite dev server", () => {
   beforeAll(async () => {
     // A minimal root: the real vite.config.ts only needs src/data/board.ts and todos.ts for these routes.
     root = mkdtempSync(join(tmpdir(), "ab-live-vite-"));
+    writeFileSync(join(root, "gh"), `#!/bin/sh
+case "$1 $2" in
+  "pr view") echo '{"state":"OPEN"}' ;;
+  "pr list") echo '[]' ;;
+  *) exit 2 ;;
+esac
+`, { mode: 0o755 });
     mkdirSync(join(root, "src/data"), { recursive: true });
     boardFile = join(root, "src/data/board.ts");
     todosFile = join(root, "src/data/todos.ts");
@@ -235,7 +243,7 @@ describe("/__ab/events and /__ab/board on the Vite dev server", () => {
   }
 
   it("sends the board on connect, then the README ab raise's decision within 2s; /__ab/board matches", async () => {
-    const sse = await openEvents({ Origin: "http://board.localhost:8085" });
+    const sse = await openEvents({ Origin: "http://grok.board:8085" });
     expect(sse.res.status).toBe(200);
     expect(sse.res.headers.get("content-type")).toBe("text/event-stream");
     expect(sse.res.headers.get("cache-control")).toBe("no-store");
@@ -243,10 +251,10 @@ describe("/__ab/events and /__ab/board on the Vite dev server", () => {
     expect(first.event).toBe("board");
     expect(JSON.parse(first.data).glance.waiting.length).toBeGreaterThan(0);
 
-    const d = { id: "live-1", title: "Live check card", context: "A test card for the live board check. It should show on the page within two seconds.", question: "Live?", what_happens_after: "It shows.", options: [{ id: "yes", label: "Yes" }], blocking: false };
+    const d = { id: "live-1", title: "Live check card", context: "A test card for the live board check. It should show on the page within two seconds.", question: "Live?", what_happens_after: "It shows.", options: [{ id: "yes", label: "Yes" }], blocking: false, checked_against: ["app/test/live.test.ts"] };
     const started = Date.now();
     // Not AB_NO_SERVER: ab raise exits 0 only once this server's /__ab/board serves the decision.
-    const env: NodeJS.ProcessEnv = { ...process.env, AB_FILE: boardFile, AB_URL: base };
+    const env: NodeJS.ProcessEnv = { ...process.env, AB_GH: join(root, "gh"), AB_FILE: boardFile, AB_URL: base };
     delete env.AB_NO_SERVER;
     const raised = promisify(execFile)("bash", ["-c", raise(d)], { env });
     const ev = await until(
@@ -293,7 +301,7 @@ describe("/__ab/events and /__ab/board on the Vite dev server", () => {
   });
 
   it("sends the cached PR feed after board and todos on connect; /__ab/feed serves the same JSON", async () => {
-    const sse = await openEvents({ Origin: "http://board.localhost:8085" });
+    const sse = await openEvents({ Origin: "http://grok.board:8085" });
     await until(() => sse.events.length >= 3, 2000, "initial events");
     expect(sse.events.slice(0, 3).map((e) => e.event)).toEqual(["board", "todos", "feed"]);
     expect(JSON.parse(sse.events[2].data)).toEqual(cachedFeed);
@@ -308,7 +316,7 @@ describe("/__ab/events and /__ab/board on the Vite dev server", () => {
 
   it("refuses other origins, other hosts and other methods", async () => {
     for (const path of ["/__ab/board", "/__ab/events", "/__ab/todos", "/__ab/feed"]) {
-      for (const origin of ["https://evil.example", "http://board.localhost.evil.example:8085", "null"]) {
+      for (const origin of ["https://evil.example", "http://grok.board.evil.example:8085", "null"]) {
         const res = await fetch(base + path, { headers: { Origin: origin } });
         expect([path, origin, res.status]).toEqual([path, origin, 403]);
       }
@@ -324,7 +332,7 @@ describe("/__ab/events and /__ab/board on the Vite dev server", () => {
           req.end();
         });
       expect(await status("evil.example:8085")).toBe(403);
-      expect(await status("board.localhost:8085")).toBe(200);
+      expect(await status("grok.board:8085")).toBe(200);
       expect(await status("localhost:8085")).toBe(200);
     }
   });
@@ -410,16 +418,16 @@ describe("liveRoutes", () => {
     const todosWatcher: TodosWatcher = { current: () => todos, subscribe: () => () => {}, close: () => {} };
     const page = JSON.stringify({
       data: {
-        viewer: { login: "alice" },
+        viewer: { login: "zed" },
         rateLimit: { cost: 1, remaining: 4999, limit: 5000, resetAt: "2026-11-26T13:00:00Z" },
         search: {
           pageInfo: { hasNextPage: false, endCursor: null },
-          nodes: [{ number: 7, title: "T", url: "https://github.com/acme/a/pull/7", author: { login: "alice" }, updatedAt: "2026-11-26T11:00:00Z" }],
+          nodes: [{ number: 7, title: "T", url: "https://github.com/ROWSHR/a/pull/7", author: { login: "zed" }, updatedAt: "2026-11-26T11:00:00Z" }],
         },
       },
     });
-    const gh: Gh = async () => page;
-    const feed = createPrFeed({ repos: ["acme/example-api"], gh, log: () => {} });
+    const gh: Gh = async (args) => isRepoQuery(args) ? repoPage() : page;
+    const feed = createPrFeed({ gh, log: () => {} });
     const allowHost = (h: string | undefined) => h?.startsWith("127.0.0.1") ?? false;
     const routes = liveRoutes(boardWatcher, { allowHost, allowOrigin: () => true, todos: todosWatcher, feed });
     const bare = liveRoutes(boardWatcher, { allowHost, allowOrigin: () => true });

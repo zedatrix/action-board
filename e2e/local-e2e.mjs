@@ -5,7 +5,7 @@
 // "Explain this better" on a card and checks the decision.clarify POST, Rewording..., and that a re-raise clears it.
 // Then it taps priority levels on that card and checks the queue order, the High/Medium/Low sections and the copy's board.ts (via /__ab/priority).
 // Last it taps "Not relevant anymore" on a new card E: the decision.not_relevant POST, then the clear (via /__ab/clear) from the
-// copy's board.ts with a tombstone snapshot, and E leEling the page live; without a webhook, the error and E kept.
+// copy's board.ts with a tombstone snapshot, and E leaving the page live; without a webhook, the error and E kept.
 // Never touches the real app/src/data/board.ts or app/.env.local. Prints one PASS/FAIL line per step.
 import { execFile } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -35,7 +35,6 @@ process.env.AB_BIN = AB;
 // Keep the shell's env out of Vite's loadEnv; only the temp .env.local counts.
 delete process.env.ACTION_BOARD_WEBHOOK_URL;
 delete process.env.ACTION_BOARD_WEBHOOK_AUTH;
-process.env.ACTION_BOARD_FEED = "off";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function assert(cond, msg) {
@@ -133,7 +132,7 @@ function isolateBoard(boardFile) {
   const glance = board.glance;
   const items = [...(glance.waiting ?? []), ...(glance.tickets ?? []), ...(glance.others ?? [])];
   if (!items.some((it) => it.link)) {
-    const link = "https://github.com/acme/example/pull/1800";
+    const link = "https://github.com/ROWSHR/rows-backend/pull/1800";
     glance.waiting = [...(glance.waiting ?? []), { title: "[e2e] fixture waiting item", who: "E2E", link }];
     glance.others = [...(glance.others ?? []), { title: "[e2e] fixture others PR", author: "E2E", who: "Your review requested", link }];
   }
@@ -178,7 +177,7 @@ const markAnswer = (boardFile, id, opt, abUrl) => runAb(boardFile, abUrl, ["answ
 const decision = (id, title, question) => ({
   id,
   title,
-  card_ref: "PROJ-E2E",
+  card_ref: "ROWS-E2E",
   context: "A throwaway card for the local end-to-end check. Answering it posts to a mock webhook, nothing real.",
   question,
   what_happens_after: "Nothing real happens; this is the local e2e.",
@@ -364,7 +363,7 @@ try {
         : ["ACTION_BOARD_WEBHOOK_URL=", "ACTION_BOARD_WEBHOOK_AUTH="],
     );
     const A = decision(`e2e-${sc.key}-a`, `Local check card A (${sc.key})`, `[e2e ${sc.key}] A: answer me in the app`);
-    const B = decision(`e2e-${sc.key}-b`, `Local check card B (${sc.key})`, `[e2e ${sc.key}] B: the assistant marks this answered in chat`);
+    const B = decision(`e2e-${sc.key}-b`, `Local check card B (${sc.key})`, `[e2e ${sc.key}] B: Six marks this answered in chat`);
     const C = decision(`e2e-${sc.key}-c`, `Local check card C (${sc.key})`, `[e2e ${sc.key}] C: added while the page is open`);
     const D = decision(`e2e-${sc.key}-d`, `Local check card D (${sc.key})`, `[e2e ${sc.key}] D: an older card for the priority order`);
     const E = decision(`e2e-${sc.key}-e`, `Local check card E (${sc.key})`, `[e2e ${sc.key}] E: a card that is not relevant anymore`);
@@ -393,7 +392,7 @@ try {
         const links = await page.$$eval("#panel-prs a.item", (as) => as.map((a) => a.target));
         assert(links.length > 0 && links.every((t) => t === "_blank"), "glance links should open in a new tab");
         const panels = await page.$$eval("#panel-prs .panel h3", (hs) => hs.map((h) => h.textContent.replace(/\s+\d+$/, "").trim()));
-        assert(panels.join("|") === "Hotfixes|Non-project PRs|Project PRs|Tickets with no PR yet|Review requests|Other repos", `PRs tab sections: ${panels.join(" | ")}`);
+        assert(panels.join("|") === "Tier 3 Reviews|Hotfixes|Review requests|Non-payroll PRs|Tickets with no PR yet|Other repos|Additional GitHub PRs", `PRs tab sections: ${panels.join(" | ")}`);
         const origins = await page.$$eval("#panel-prs .origin", (os) => os.map((o) => o.textContent));
         assert(origins.every((o) => o === "Waiting on others" || o === "Others' PRs with you"), `PR origin labels: ${origins.join(" | ")}`);
         const layout = await checkClarifyLayout(page);
@@ -443,7 +442,7 @@ try {
         const expected = {
           event: "decision.answered",
           decision_id: A.id,
-          card_ref: "PROJ-E2E",
+          card_ref: "ROWS-E2E",
           question: A.question,
           answer: "yes",
           answer_label: "Yes, ship it",

@@ -9,7 +9,7 @@ const START = "/* BOARD-JSON-START */";
 const END = "/* BOARD-JSON-END */";
 
 const isStr = (v: unknown) => typeof v === "string" && v.length > 0;
-const isIso = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v)) && v.endsWith("Z");
+const isIso = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v)) && /(Z|[+-]\d{2}:\d{2})$/.test(v);
 const optLink = (o: any) => o.link === undefined || isStr(o.link);
 const onlyKeys = (o: object, keys: string[]) => Object.keys(o).every((k) => keys.includes(k));
 const detailOk = (e: any) =>
@@ -28,7 +28,7 @@ const detailOk = (e: any) =>
 function answerShapeOk(d: any, a: any): boolean {
   const byId = new Map(d.options.map((o: any) => [o.id, o.label]));
   if (a.answer === "custom") {
-    return d.allowCustom !== false && isStr(a.custom_text) && a.custom_text === a.custom_text.trim() && a.answer_label === a.custom_text;
+    return isStr(a.custom_text) && a.custom_text === a.custom_text.trim() && a.answer_label === a.custom_text;
   }
   if (a.custom_text !== undefined) return false;
   if (Array.isArray(a.answer)) {
@@ -52,9 +52,16 @@ function checkBoard(b: any): string[] {
   need(Array.isArray(b.decisions), "decisions array");
   for (const d of b.decisions ?? []) {
     need(
-      onlyKeys(d, ["id", "title", "card_ref", "link", "context", "question", "details", "what_happens_after", "options", "created_at", "updated_at", "multiSelect", "allowCustom", "priority", "blocking", "blocks", "answer"]),
+      onlyKeys(d, ["id", "title", "card_ref", "link", "context", "question", "details", "what_happens_after", "options", "created_at", "updated_at", "multiSelect", "allowCustom", "priority", "blocking", "blocks", "checked_against", "supersedes", "diagram", "answer"]),
       `keys of ${d.id}`,
     );
+    need(
+      d.checked_against === undefined ||
+        (Array.isArray(d.checked_against) && d.checked_against.length >= 1 && d.checked_against.length <= 30 && d.checked_against.every((x: any) => isStr(x) && x.trim().length > 0)),
+      `checked_against of ${d.id}`,
+    );
+    need(d.supersedes === undefined || (isStr(d.supersedes) && d.supersedes.trim().length > 0), `supersedes of ${d.id}`);
+    need(d.diagram === undefined || (isStr(d.diagram) && d.diagram.trim().length > 0), `diagram of ${d.id}`);
     need(d.priority === undefined || ["high", "medium", "low"].includes(d.priority), `priority of ${d.id}`);
     need(d.blocking === undefined || typeof d.blocking === "boolean", `blocking of ${d.id}`);
     need(d.blocks === undefined || (d.blocking === true && isStr(d.blocks) && d.blocks.trim().length > 0), `blocks of ${d.id}`);
@@ -109,8 +116,10 @@ describe("board.ts", () => {
     expect(parseBoardSource(text)).toEqual(parsed);
   });
 
-  it("is plain data: a type import, the comment, the export and the markers", () => {
-    expect(text.startsWith('import type { Board } from "./types";\n// An example board.')).toBe(true);
+  it("is plain data: @ts-nocheck, a type import, the comment, the export and the markers", () => {
+    // The live board is too big for tsc (TS2590); ab's save() keeps this first line on every write.
+    expect(text.startsWith('// @ts-nocheck\nimport type { Board } from "./types";\n// Edit freely.')).toBe(true);
+    expect(readFileSync(fileURLToPath(new URL("../../bin/ab.mjs", import.meta.url)), "utf8")).toContain('writeAtomic(FILE, noCheck(s.slice(0, i))');
     expect(text).toContain(`export const board: Board =\n${START}\n{`);
     expect(text.trimEnd().endsWith(`}\n${END}\n;`)).toBe(true);
   });
@@ -138,7 +147,7 @@ describe("board.ts", () => {
     expect(checkBoard(d({}, { answer: "custom", answer_label: "Other", custom_text: "Other" }))).toEqual([]);
     expect(checkBoard(d({ multiSelect: true }, { answer: ["b", "a"], answer_label: ["B", "A"] }))).toEqual(["answer of x"]);
     expect(checkBoard(d({}, { answer: ["a"], answer_label: ["A"] }))).toEqual(["answer of x"]);
-    expect(checkBoard(d({ allowCustom: false }, { answer: "custom", answer_label: "Other", custom_text: "Other" }))).toEqual(["answer of x"]);
+    expect(checkBoard(d({ allowCustom: false }, { answer: "custom", answer_label: "Other", custom_text: "Other" }))).toEqual([]);
     expect(checkBoard(d({ multiSelect: "yes" }, { answer: "a", answer_label: "A" }))).toContain("multiSelect of x");
     const ans = { answer: "a", answer_label: "A" };
     expect(checkBoard(d({ details: ["One", { label: "L", items: ["x"], ordered: true }] }, ans))).toEqual([]);
@@ -147,7 +156,7 @@ describe("board.ts", () => {
     for (const priority of ["high", "medium", "low"]) expect(checkBoard(d({ priority }, ans))).toEqual([]);
     expect(checkBoard(d({ priority: "urgent" }, ans))).toEqual(["priority of x"]);
     expect(checkBoard(d({ updated_at: "yesterday" }, ans))).toEqual(["updated_at of x"]);
-    expect(checkBoard(d({ context: "Ticket PROJ-15054 asks for an asterisk on the Address field." }, ans))).toEqual([]);
+    expect(checkBoard(d({ context: "Ticket ROWS-5054 asks for an asterisk on the Address field." }, ans))).toEqual([]);
     expect(checkBoard(d({ context: "  " }, ans))).toEqual(["context of x"]);
     expect(checkBoard(d({ link: "https://example.com/pr/1" }, ans))).toEqual([]);
     expect(checkBoard(d({ link: " " }, ans))).toEqual(["link of x"]);

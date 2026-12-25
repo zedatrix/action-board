@@ -2,7 +2,7 @@ import type { PrFeedItem } from "./feedTypes";
 import { CI_LABEL, commentsText, labelTint, openReasons } from "./prFeed";
 
 // GitHub review, check, label, comment and diff chips. Each chip conveys its meaning in text.
-// Modeled on the row chips in Agent Board (MIT), LiveLists.tsx.
+// Modeled on the row chips in Ari Bennett's agent-board (https://github.com/aribennett1/agent-board, MIT), LiveLists.tsx.
 export function PrChips({ pr }: { pr: PrFeedItem }) {
   const reasons = openReasons(pr);
   return (

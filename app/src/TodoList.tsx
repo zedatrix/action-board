@@ -1,24 +1,36 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { todos as bundledTodos } from "./data/todos";
 import type { Todo } from "./data/types";
-import { parseQuickAdd } from "./quickadd";
+import type { BoardItem } from "./messages";
+import { quickAdd } from "./quickadd";
+import { searchId, todoEntry } from "./search";
+import { useSearchEntries, useSearchTarget } from "./searchContext";
 import { caughtUp, postTodo, withSaved, type Send, type TodoAction } from "./todoActions";
 import { TodoItem } from "./TodoItem";
-import { completedTodos, isDone, sortTodos } from "./todos";
+import { isDone, sortDoneTodos, sortTodos, todoRows } from "./todos";
 import { useLiveTodos } from "./useLiveTodos";
 
 const SAVE_ERROR = "Could not save. Try again.";
 
-// Every change goes through POST /__ab/todo and reaches other tabs through the live feed.
-export function TodoList() {
+// The Board's to-do list (data/todos.ts, live): quick add. Every change goes
+// through POST /__ab/todo, which runs ab; the live feed then brings it to every open tab.
+export function TodoList({ renderMessage }: { renderMessage?: (item: BoardItem) => ReactNode }) {
   const feed = useLiveTodos(bundledTodos);
   // To-dos as the POST route returned them, shown until the feed has them too.
   const [saved, setSaved] = useState<Record<string, Todo>>({});
-  const [showDone, setShowDone] = useState(false);
   const [open, setOpen] = useState<Record<string, true>>({});
   const [error, setError] = useState<string | null>(null);
 
   const items = useMemo(() => withSaved(feed.items, saved), [feed, saved]);
+  const entries = useMemo(() => items.map(todoEntry), [items]);
+  useSearchEntries(entries);
+  const target = useSearchTarget();
+  const picked = target?.tab === "board" ? items.find((todo) => searchId("todo", todo.id) === target.id) : undefined;
+  const parent = picked?.parent_id && items.find((todo) => todo.id === picked.parent_id);
+  const expand = picked && !isDone(picked) ? (parent && !isDone(parent) ? parent.id : picked.id) : undefined;
+  useLayoutEffect(() => {
+    if (expand) setOpen((current) => current[expand] ? current : { ...current, [expand]: true });
+  }, [expand, target]);
 
   useEffect(() => {
     setSaved((s) => {
@@ -46,14 +58,16 @@ export function TodoList() {
     });
   }, []);
 
-  const active = sortTodos(items.filter((t) => !isDone(t)));
-  const done = completedTodos(items);
-  const row = (t: Todo) => <TodoItem key={t.id} todo={t} items={items} expanded={!!open[t.id]} onToggle={toggle} send={send} />;
+  const openTodos = sortTodos(todoRows(items, false));
+  const doneTodos = sortDoneTodos(items.filter(isDone));
+  const row = (t: Todo) => (
+    <TodoItem key={t.id} todo={t} items={items} expanded={!!open[t.id]} onToggle={toggle} send={send} renderMessage={renderMessage} />
+  );
 
   return (
     <section className="todos" aria-labelledby="todos-heading">
       <h2 className="kicker" id="todos-heading">
-        To-do <span className="n">{active.length}</span>
+        To-do <span className="n">{openTodos.length}</span>
       </h2>
       <QuickAdd send={send} />
       {error && (
@@ -61,11 +75,17 @@ export function TodoList() {
           {error}
         </p>
       )}
-      {active.length ? <ul className="todo-list" aria-label="Open to-dos">{active.map(row)}</ul> : <p className="panel-empty todo-empty">No open to-dos.</p>}
-      <button type="button" className="todo-done-toggle" aria-expanded={showDone} onClick={() => setShowDone((shown) => !shown)}>
-        Done ({done.length})
-      </button>
-      {showDone && done.length > 0 && <ul className="todo-list" aria-label="Done to-dos">{done.map(row)}</ul>}
+      {openTodos.length > 0 ? (
+        <ul className="todo-list">{openTodos.map(row)}</ul>
+      ) : (
+        <p className="panel-empty todo-empty">No open to-dos.</p>
+      )}
+      {doneTodos.length > 0 && (
+        <details className="todo-done">
+          <summary>Done ({doneTodos.length})</summary>
+          <ul className="todo-list">{doneTodos.map(row)}</ul>
+        </details>
+      )}
     </section>
   );
 }
@@ -78,8 +98,8 @@ function QuickAdd({ send }: { send: Send }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy || !text.trim()) return;
-    const q = parseQuickAdd(text);
-    if (!q.name) return setNote({ error: true, text: "Add a name besides the priority." });
+    const q = quickAdd(text);
+    if ("error" in q) return setNote({ error: true, text: q.error });
     setBusy(true);
     const ok = await send({ action: "add", ...q });
     setBusy(false);
@@ -94,7 +114,7 @@ function QuickAdd({ send }: { send: Send }) {
         className="custom-input todo-add-input"
         aria-label="Add a to-do"
         aria-describedby="todo-add-note"
-        placeholder="Add a to-do: call the vendor p1"
+        placeholder="Add a to-do: call Fuchs p1"
         value={text}
         maxLength={300}
         onChange={(e) => {

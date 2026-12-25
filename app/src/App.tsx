@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { board as bundledBoard } from "./data/board";
 import type { Decision, Priority } from "./data/types";
-import { DecisionCard, type ClarifyState, type NotRelevantState } from "./DecisionCard";
+import { AnsweredDecision, DecisionCard, type ClarifyState, type NotRelevantState } from "./DecisionCard";
 import {
   buildClarifyPayload,
   buildNotRelevantPayload,
@@ -18,18 +18,26 @@ import {
   STORAGE_KEY,
   type AppAnswers,
   type AppChoice,
-  type AppMessages,
   type MessageRecord,
 } from "./delivery";
-import { buildMessagePayload, itemKey, newMessageId, type BoardItem } from "./messages";
-import { MessageAssistant, type Draft } from "./MessageAssistant";
+import { BrachieTab } from "./BrachieTab";
+import { CrmTab } from "./CrmTab";
+import { DocumentsTab } from "./DocumentsTab";
+import { HoldsTab, type useHolds } from "./HoldsTab";
+import { MessageSix, type Draft } from "./MessageSix";
+import { buildMessagePayload, MESSAGE_SECTIONS, newMessageId, refusedMessageText, type BoardItem } from "./messages";
+import { UsageTab } from "./UsageTab";
+import { PayrollTab } from "./PayrollTab";
 import { effectivePriority, groupByPriority, PRIORITY_LABEL, PRIORITY_PATH, sortByPriority } from "./priority";
+import { PrFeedProvider } from "./PrFeedContext";
 import { PrsTab } from "./PrsTab";
+import { DECISION_HISTORY, decisionEntry } from "./search";
+import { useSearchEntries, useSearchTarget } from "./searchContext";
 import { headerDate } from "./stamp";
 import { TodoList } from "./TodoList";
 import { useLiveBoard } from "./useLiveBoard";
 import { useNow } from "./useNow";
-import { needsYou } from "./visibility";
+import { needsYou, wasReraised } from "./visibility";
 
 const TOAST_MS = 5000;
 const WEBHOOK_URL = import.meta.env.ACTION_BOARD_WEBHOOK_URL || undefined;
@@ -42,16 +50,31 @@ const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(r
 // The card for "Explain this better" comparisons: a priority change is not a rewording.
 const withoutPriority = ({ priority: _priority, ...rest }: Decision) => JSON.stringify(rest);
 
-// The Board: Needs you and the to-do list. It also renders the PRs tab into prsPanel (the tab's panel, from Tabs),
-// so PR entries share this board's live feed and Message Assistant composers. Without prsPanel there is no PRs view.
-export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
+type Panels = {
+  prsPanel?: HTMLElement | null;
+  payrollPanel?: HTMLElement | null;
+  documentsPanel?: HTMLElement | null;
+  crmPanel?: HTMLElement | null;
+  brachiePanel?: HTMLElement | null;
+  holdsPanel?: HTMLElement | null;
+  holds?: ReturnType<typeof useHolds>;
+  onOpenHolds?: () => void;
+  usagePanel?: HTMLElement | null;
+  usageOpen?: boolean;
+};
+
+export default function App({ prsPanel, payrollPanel, documentsPanel, crmPanel, brachiePanel, holdsPanel, holds, onOpenHolds, usagePanel, usageOpen = false }: Panels) {
   const board = useLiveBoard(bundledBoard);
   // One clock for every card's stamp and the header date, ticking each minute.
   const now = useNow();
   const [answers, setAnswers] = useState<AppAnswers>(() => loadAnswers(window.localStorage));
-  const [messages, setMessages] = useState<AppMessages>(() => loadMessages(window.localStorage));
-  // Open composers by itemKey, so typed text survives live board updates and reorders.
+  const [messages, setMessages] = useState(() => loadMessages(window.localStorage));
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const searchTarget = useSearchTarget();
+  useLayoutEffect(() => {
+    if (searchTarget?.tab === "board" && searchTarget.section === DECISION_HISTORY) setHistoryOpen(true);
+  }, [searchTarget]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   // "Explain this better" per decision id, so it survives live updates and reorders.
   const [clarifying, setClarifying] = useState<Record<string, ClarifyState>>({});
@@ -86,7 +109,7 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
   );
 
   // On load, after every live update of board.ts, and when the window comes back:
-  // drop app answers the file has taken over, then retry any answer or message not yet delivered.
+  // drop app answers the file has taken over, then retry pending answers and messages.
   useEffect(() => {
     const retry = () => {
       void delivery.deliverPending(board);
@@ -96,7 +119,7 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
       if (document.visibilityState === "visible") retry();
     };
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setAnswers(loadAnswers(window.localStorage));
+      if (e.key === STORAGE_KEY) setAnswers(delivery.pruneAnswers(board));
       if (e.key === MESSAGES_KEY) setMessages(loadMessages(window.localStorage));
     };
     retry();
@@ -109,6 +132,57 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
       window.removeEventListener("storage", onStorage);
     };
   }, [delivery, board]);
+
+  useEffect(() => {
+    setDrafts((current) => {
+      const sent = Object.keys(current).filter((key) => {
+        const id = current[key].message_id;
+        return id && messages[id]?.status === "delivered";
+      });
+      if (!sent.length) return current;
+      const next = { ...current };
+      for (const key of sent) delete next[key];
+      return next;
+    });
+  }, [messages]);
+
+  const latestMessages = useMemo(() => {
+    const latest = new Map<string, MessageRecord>();
+    for (const record of Object.values(messages)) {
+      const payload = record?.payload;
+      if (payload?.event !== "item.message" || !MESSAGE_SECTIONS.has(payload.item_section)) continue;
+      const key = `${payload.item_section}|${payload.item_id}`;
+      const previous = latest.get(key);
+      if (!previous || previous.payload.sent_at <= payload.sent_at) latest.set(key, record);
+    }
+    return latest;
+  }, [messages]);
+
+  const renderMessage = (item: BoardItem) => {
+    const key = `${item.item_section}|${item.item_id}`;
+    return (
+      <MessageSix
+        itemKey={key}
+        title={item.item_title}
+        draft={drafts[key]}
+        latest={latestMessages.get(key)}
+        webhookConfigured={Boolean(WEBHOOK_URL)}
+        onOpen={() => setDrafts((current) => current[key] ? current : { ...current, [key]: { text: "" } })}
+        onText={(text) => setDrafts((current) => ({ ...current, [key]: { ...current[key], text } }))}
+        onClose={() => setDrafts((current) => {
+          const next = { ...current };
+          delete next[key];
+          return next;
+        })}
+        onSend={(text) => {
+          if (refusedMessageText(text)) return;
+          const payload = buildMessagePayload(item, text, new Date(), newMessageId());
+          setDrafts((current) => ({ ...current, [key]: { text: payload.text, message_id: payload.message_id } }));
+          void delivery.message(payload);
+        }}
+      />
+    );
+  };
 
   const toast = useCallback((text: string) => {
     const id = Date.now() + Math.random();
@@ -211,7 +285,7 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
     });
   }, [board, prioritySaving]);
 
-  // "Not relevant anymore": tell the assistant first (decision.not_relevant, with the usual retries and fallback), and only
+  // "Not relevant anymore": tell Six first (decision.not_relevant, with the usual retries and fallback), and only
   // after a 2xx clear the card through the dev server's `ab clear`. The card stays, with Clearing..., until the live
   // board drops it. A failure re-enables the control; after a sent webhook, the retry only clears.
   const markNotRelevant = useCallback(
@@ -221,8 +295,8 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
       notRelevantInFlight.current.add(id);
       const sent = notRelevantSent.current.has(id);
       setNotRelevant((s) => ({ ...s, [id]: { status: "sending", sent } }));
-      const tellAssistant = sent ? Promise.resolve(true) : delivery.notRelevant(buildNotRelevantPayload(decision, new Date())).then((r) => r.ok);
-      void tellAssistant
+      const tellSix = sent ? Promise.resolve(true) : delivery.notRelevant(buildNotRelevantPayload(decision, new Date())).then((r) => r.ok);
+      void tellSix
         .then(async (ok): Promise<NotRelevantState> => {
           if (!ok) return { status: "failed", sent: false };
           notRelevantSent.current.add(id);
@@ -255,88 +329,40 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
     });
   }, [board, notRelevant]);
 
-  // A composer closes once its message is delivered (2xx).
-  useEffect(() => {
-    setDrafts((ds) => {
-      const done = Object.keys(ds).filter((k) => ds[k].message_id && messages[ds[k].message_id!]?.status === "delivered");
-      if (done.length === 0) return ds;
-      const next = { ...ds };
-      for (const k of done) delete next[k];
-      return next;
-    });
-  }, [messages]);
-
-  // The newest message for each item, for its "Sent to <assistant>" / retry line.
-  const latest = useMemo(() => {
-    const byItem = new Map<string, MessageRecord>();
-    for (const rec of Object.values(messages)) {
-      if (!rec?.payload?.item_id) continue;
-      const k = itemKey(rec.payload);
-      const prev = byItem.get(k);
-      if (!prev || prev.payload.sent_at <= rec.payload.sent_at) byItem.set(k, rec);
-    }
-    return byItem;
-  }, [messages]);
-
-  const openComposer = useCallback((item: BoardItem) => {
-    setDrafts((ds) => (ds[itemKey(item)] ? ds : { ...ds, [itemKey(item)]: { text: "" } }));
-  }, []);
-  const typeDraft = useCallback((item: BoardItem, text: string) => {
-    setDrafts((ds) => ({ ...ds, [itemKey(item)]: { ...ds[itemKey(item)], text } }));
-  }, []);
-  const closeComposer = useCallback((item: BoardItem) => {
-    setDrafts((ds) => {
-      const next = { ...ds };
-      delete next[itemKey(item)];
-      return next;
-    });
-  }, []);
-  const sendMessage = useCallback(
-    (item: BoardItem, text: string) => {
-      let payload;
-      try {
-        payload = buildMessagePayload(item, text, new Date(), newMessageId());
-      } catch {
-        return; // Blank text: Send is disabled, so this only guards against a stray submit.
-      }
-      setDrafts((ds) => ({ ...ds, [itemKey(item)]: { text: payload.text, message_id: payload.message_id } }));
-      void delivery.message(payload);
-    },
-    [delivery],
-  );
-
-  const renderMessage = (item: BoardItem) => (
-    <MessageAssistant
-      item={item}
-      draft={drafts[itemKey(item)]}
-      latest={latest.get(itemKey(item))}
-      webhookConfigured={Boolean(WEBHOOK_URL)}
-      onOpen={openComposer}
-      onText={typeDraft}
-      onClose={closeComposer}
-      onSend={sendMessage}
-    />
-  );
+  const decisions = useMemo(() => board.decisions.map((decision) => {
+    const local = answers[decision.id]?.payload;
+    const answer = decision.answer ?? (wasReraised(decision, local?.answered_at) ? undefined : local);
+    return { decision, answer };
+  }), [board.decisions, answers]);
+  const entries = useMemo(() => decisions.map(({ decision, answer }) => decisionEntry(decision, answer)), [decisions]);
+  useSearchEntries(entries);
+  const history = decisions.filter(({ answer }) => answer);
 
   // High first, then medium, then low; oldest first within a level. Unsaved taps count already.
   // Shown as one section per level that has cards.
   const queue = sortByPriority(
     needsYou(board.decisions, answers).map((d) => (priorityOverride[d.id] ? { ...d, priority: priorityOverride[d.id] } : d)),
   );
-  // Without a webhook, pending messages also explain the "not set up" marker.
-  const marker = deliveryMarker(WEBHOOK_URL ? answers : { ...answers, ...messages }, Boolean(WEBHOOK_URL));
+  const marker = deliveryMarker(answers, Boolean(WEBHOOK_URL));
 
   return (
     <div className="page">
       <header className="top">
         <h1 className="wordmark">
           <span className="dot" aria-hidden="true" />
-          Action Board
+          Ethan's Action Board
         </h1>
         {marker && (
           <span className="marker" role="status">
             {marker}
           </span>
+        )}
+        {holds?.holds && (
+          <a className="card-link" href="#holds" onClick={(event) => {
+            if (!onOpenHolds || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            onOpenHolds();
+          }}>{holds.holds.length} active holds</a>
         )}
         <span className="top-meta">{headerDate(now)} · local</span>
       </header>
@@ -382,14 +408,34 @@ export default function App({ prsPanel }: { prsPanel?: HTMLElement | null }) {
               </div>
             </>
           )}
+          {history.length > 0 && (
+            <details className="decision-history" open={historyOpen} onToggle={(e) => setHistoryOpen(e.currentTarget.open)}>
+              <summary>{DECISION_HISTORY} ({history.length})</summary>
+              {historyOpen && (
+                <div className="queue-group">
+                  {history.map(({ decision, answer }) => answer && <AnsweredDecision key={decision.id} decision={decision} answer={answer} />)}
+                </div>
+              )}
+            </details>
+          )}
         </section>
 
         <aside className="glance">
-          <TodoList />
+          <TodoList renderMessage={renderMessage} />
         </aside>
       </main>
 
-      {prsPanel && createPortal(<PrsTab glance={board.glance} hot={board.hot} renderMessage={renderMessage} />, prsPanel)}
+      {(prsPanel || payrollPanel || documentsPanel || brachiePanel) && (
+        <PrFeedProvider prsPanel={prsPanel} payrollPanel={payrollPanel} documentsPanel={documentsPanel} brachiePanel={brachiePanel}>
+          {prsPanel && createPortal(<PrsTab glance={board.glance} hot={board.hot} renderMessage={renderMessage} />, prsPanel)}
+          {payrollPanel && createPortal(<PayrollTab glance={board.glance} hot={board.hot} renderMessage={renderMessage} />, payrollPanel)}
+          {documentsPanel && createPortal(<DocumentsTab glance={board.glance} hot={board.hot} renderMessage={renderMessage} />, documentsPanel)}
+          {brachiePanel && createPortal(<BrachieTab renderMessage={renderMessage} />, brachiePanel)}
+        </PrFeedProvider>
+      )}
+      {crmPanel && createPortal(<CrmTab renderMessage={renderMessage} />, crmPanel)}
+      {holdsPanel && holds && createPortal(<HoldsTab {...holds} renderMessage={renderMessage} />, holdsPanel)}
+      {usagePanel && createPortal(<UsageTab visible={usageOpen} now={now} />, usagePanel)}
 
       <footer className="footer">Board updated {new Date(board.updated_at).toLocaleString()}</footer>
 

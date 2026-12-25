@@ -57,18 +57,6 @@ const payload = {
   answered_at: "2026-11-10T12:00:00.000Z",
 };
 
-const message = {
-  event: "item.message",
-  message_id: "00000000-0000-4000-8000-000000000001",
-  item_id: "PROJ-5067",
-  item_section: "tickets",
-  item_title: "Status page: align weeks",
-  item_status: "In Progress",
-  item_link: "https://example.com/tickets/PROJ-5067",
-  text: "Is this still on for Friday?",
-  sent_at: "2026-11-10T12:00:00.000Z",
-};
-
 const rawPost = (host: string, body: string, headers: Record<string, string> = {}) =>
   new Promise<number>((resolve, reject) => {
     const req = request(`${base}/__ab/webhook`, { method: "POST", agent: false, headers: { Host: host, "Content-Type": "application/json", ...headers } }, (res) => {
@@ -100,8 +88,8 @@ describe("POST /__ab/webhook", () => {
     expect(JSON.parse(req.body)).toStrictEqual(payload);
   });
 
-  it("accepts the board's own origins, including http://board.localhost:8085", async () => {
-    for (const origin of ["http://board.localhost:8085", "http://localhost:8085", "http://127.0.0.1:8085"]) {
+  it("accepts the board's own origins, including http://grok.board:8085", async () => {
+    for (const origin of ["http://grok.board:8085", "http://localhost:8085", "http://127.0.0.1:8085"]) {
       const before = receiver.received.length;
       const res = await fetch(`${base}/__ab/webhook`, {
         method: "POST",
@@ -113,7 +101,7 @@ describe("POST /__ab/webhook", () => {
     }
   });
 
-  it("serves the board.localhost host and refuses unknown hosts", async () => {
+  it("serves the grok.board host and refuses unknown hosts", async () => {
     const statusFor = (host: string) =>
       new Promise<number>((resolve, reject) => {
         const req = request(`${base}/`, { headers: { Host: host } }, (res) => {
@@ -123,7 +111,7 @@ describe("POST /__ab/webhook", () => {
         req.on("error", reject);
         req.end();
       });
-    expect(await statusFor("board.localhost:8085")).toBe(200);
+    expect(await statusFor("grok.board:8085")).toBe(200);
     expect(await statusFor("localhost:8085")).toBe(200);
     expect(await statusFor("evil.example:8085")).toBe(403);
   });
@@ -132,10 +120,11 @@ describe("POST /__ab/webhook", () => {
     const before = receiver.received.length;
     const post = (headers: Record<string, string>, body: string) =>
       fetch(`${base}/__ab/webhook`, { method: "POST", headers, body }).then(async (r) => [r.status, await r.json()]);
-    for (const origin of ["https://evil.example", "http://evil.example:8085", "http://board.localhost.evil.example:8085", "null"])
+    for (const origin of ["https://evil.example", "http://evil.example:8085", "http://grok.board.evil.example:8085", "null"])
       expect(await post({ "Content-Type": "application/json", Origin: origin }, JSON.stringify(payload))).toEqual([403, { status: null }]);
     expect(await post({ "Content-Type": "text/plain" }, JSON.stringify(payload))).toEqual([415, { status: null }]);
-    expect(await post({ "Content-Type": "application/json" }, '{"event":"other"}')).toEqual([400, { status: null }]);
+    for (const event of ["other", "todo.message", "project.message"])
+      expect(await post({ "Content-Type": "application/json" }, JSON.stringify({ event }))).toEqual([400, { status: null }]);
     expect(await post({ "Content-Type": "application/json" }, "not json")).toEqual([400, { status: null }]);
     const get = await fetch(`${base}/__ab/webhook`);
     expect(get.status).toBe(405);
@@ -153,36 +142,6 @@ describe("POST /__ab/webhook", () => {
     expect(receiver.received.length).toBe(before);
   });
 
-  it("forwards an item.message body verbatim with the Authorization header", async () => {
-    const before = receiver.received.length;
-    const body = JSON.stringify(message);
-    const res = await fetch(`${base}/__ab/webhook`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Origin: "http://board.localhost:8085" },
-      body,
-    });
-    expect([res.status, await res.json()]).toEqual([200, { status: 201 }]);
-    expect(receiver.received.length).toBe(before + 1);
-    const req = receiver.received.at(-1)!;
-    expect(req.headers.authorization).toBe(AUTH);
-    expect(req.headers["content-type"]).toBe("application/json");
-    expect(req.body).toBe(body);
-  });
-
-  it("refuses unknown events, foreign origins and foreign hosts for item.message without forwarding", async () => {
-    const before = receiver.received.length;
-    const post = (headers: Record<string, string>, body: string) =>
-      fetch(`${base}/__ab/webhook`, { method: "POST", headers, body }).then(async (r) => [r.status, await r.json()]);
-    for (const event of ["item.messages", "item.deleted", "", null, 1])
-      expect(await post({ "Content-Type": "application/json" }, JSON.stringify({ ...message, event }))).toEqual([400, { status: null }]);
-    const { event: _event, ...noEvent } = message;
-    expect(await post({ "Content-Type": "application/json" }, JSON.stringify(noEvent))).toEqual([400, { status: null }]);
-    expect(await post({ "Content-Type": "application/json", Origin: "https://evil.example" }, JSON.stringify(message))).toEqual([403, { status: null }]);
-    expect(await rawPost("evil.example:8085", JSON.stringify(message))).toBe(403);
-    expect(await rawPost("board.localhost.evil.example", JSON.stringify(message))).toBe(403);
-    expect(receiver.received.length).toBe(before);
-  });
-
   it("forwards a decision.clarify body verbatim with the Authorization header", async () => {
     const before = receiver.received.length;
     const body = JSON.stringify({
@@ -194,7 +153,7 @@ describe("POST /__ab/webhook", () => {
     });
     const res = await fetch(`${base}/__ab/webhook`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Origin: "http://board.localhost:8085" },
+      headers: { "Content-Type": "application/json", Origin: "http://grok.board:8085" },
       body,
     });
     expect([res.status, await res.json()]).toEqual([200, { status: 201 }]);
@@ -217,7 +176,7 @@ describe("POST /__ab/webhook", () => {
     });
     const res = await fetch(`${base}/__ab/webhook`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Origin: "http://board.localhost:8085" },
+      headers: { "Content-Type": "application/json", Origin: "http://grok.board:8085" },
       body,
     });
     expect([res.status, await res.json()]).toEqual([200, { status: 201 }]);
@@ -230,13 +189,13 @@ describe("POST /__ab/webhook", () => {
     expect(receiver.received.length).toBe(before + 1);
   });
 
-  it("caps an item.message body at the same 64 KB", async () => {
+  it("caps an answer body at the same 64 KB", async () => {
     const before = receiver.received.length;
-    const big = JSON.stringify({ ...message, text: "x".repeat(65 * 1024) });
+    const big = JSON.stringify({ ...payload, answer_label: "x".repeat(65 * 1024) });
     const status = await rawPost("127.0.0.1", big).catch(() => "reset");
     expect([400, "reset"]).toContain(status);
     expect(receiver.received.length).toBe(before);
-    expect(await rawPost("127.0.0.1", JSON.stringify({ ...message, text: "x".repeat(60 * 1024) }))).toBe(200);
+    expect(await rawPost("127.0.0.1", JSON.stringify({ ...payload, answer_label: "x".repeat(60 * 1024) }))).toBe(200);
     expect(receiver.received.length).toBe(before + 1);
   });
 });

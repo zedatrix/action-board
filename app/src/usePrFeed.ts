@@ -15,12 +15,12 @@ const PR_FEED: Feed<PrFeed> = { path: FEED_PATH, event: "feed", check: isPrFeed,
 
 // The PR feed as the dev server currently has it. Starts empty, then follows the "feed" events on /__ab/events,
 // polling /__ab/feed every 10 seconds while the stream is down (see useLiveFeed). A body that fails isPrFeed is ignored;
-// entries are coerced field by field where they are read (prFeed.ts, normalizeItem).
-export function usePrFeed(): PrFeed {
-  return useLiveFeed(emptyFeed(), PR_FEED);
+// rows are coerced field by field where they are read (prFeed.ts, normalizeItem).
+export function usePrFeed(onFeedEvent?: () => void): PrFeed {
+  return useLiveFeed(emptyFeed(), PR_FEED, onFeedEvent);
 }
 
-// While shown (the PRs tab is on screen): POST /__ab/feed/refresh now, and again when the window regains focus or the
+// While PRs, Payroll or Documents is shown: POST /__ab/feed/refresh now, and again when the window regains focus or the
 // document becomes visible, at most once every REFRESH_DEBOUNCE_MS. The answer is not read (the "feed" event brings
 // any new data) and a failed call is ignored.
 export function useFeedRefresh(shown: boolean) {

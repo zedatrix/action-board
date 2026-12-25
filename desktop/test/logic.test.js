@@ -84,10 +84,10 @@ test("notificationFor uses title, falls back to trimmed question, trims body", (
 });
 
 test("tabMenuItems numbers the tabs Cmd-1.. in order", () => {
-  assert.deepEqual(tabMenuItems(["Board", "PRs", "Website relaunch"]), [
+  assert.deepEqual(tabMenuItems(["Board", "PRs", "Payroll project"]), [
     { label: "Board", accelerator: "CommandOrControl+1", index: 0 },
     { label: "PRs", accelerator: "CommandOrControl+2", index: 1 },
-    { label: "Website relaunch", accelerator: "CommandOrControl+3", index: 2 },
+    { label: "Payroll project", accelerator: "CommandOrControl+3", index: 2 },
   ]);
 });
 

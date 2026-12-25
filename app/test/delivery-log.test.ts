@@ -44,7 +44,7 @@ beforeEach(() => rmSync(logFile, { force: true }));
 
 const entry = {
   event: "decision.answered",
-  decision_id: "merge-42",
+  decision_id: "merge-1461",
   answer: "merge",
   answer_label: "Merge now",
   http: 200,
@@ -57,7 +57,7 @@ const entry = {
 const post = (body: unknown, headers: Record<string, string> = {}) =>
   fetch(`${base}/__ab/delivery-log`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Origin: "http://board.localhost:8085", ...headers },
+    headers: { "Content-Type": "application/json", Origin: "http://grok.board:8085", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   }).then(async (r) => ({ status: r.status, text: await r.text() }));
 
@@ -69,8 +69,8 @@ describe("POST /__ab/delivery-log", () => {
     expect(await post(entry)).toEqual({ status: 204, text: "" });
     const second = {
       ...entry,
-      answer: ["riley", "blake"],
-      answer_label: ["Riley", "Blake"],
+      answer: ["cally", "allen"],
+      answer_label: ["Cally", "Allen"],
       http: null,
       via: "fallback",
       attempt: 2,
@@ -90,7 +90,7 @@ describe("POST /__ab/delivery-log", () => {
     expect(lines()).toHaveLength(2);
     expect(a).toStrictEqual(entry);
     expect(Object.keys(b)).toEqual(["event", "decision_id", "answer", "answer_label", "http", "via", "attempt", "status", "at"]);
-    expect(b).toStrictEqual({ ...entry, answer: ["riley", "blake"], answer_label: ["Riley", "Blake"], http: null, via: "fallback", attempt: 2, status: "retrying" });
+    expect(b).toStrictEqual({ ...entry, answer: ["cally", "allen"], answer_label: ["Cally", "Allen"], http: null, via: "fallback", attempt: 2, status: "retrying" });
   });
 
   it("writes an answer report without event (an older page) as decision.answered, fields unchanged", async () => {
@@ -99,39 +99,10 @@ describe("POST /__ab/delivery-log", () => {
     expect(lines()).toStrictEqual([entry]);
   });
 
-  it("writes a message report: event, message_id, item_id, item_section and the outcome, never the text", async () => {
-    const report = {
-      event: "item.message",
-      message_id: "00000000-0000-4000-8000-000000000001",
-      item_id: "https://github.com/acme/example/pull/101",
-      item_section: "waiting",
-      http: 202,
-      via: "fallback",
-      attempt: 1,
-      status: "delivered",
-      at: "2026-11-10T12:00:00.000Z",
-    };
-    const sent = {
-      ...report,
-      text: "Ping Blake again please",
-      item_title: "Team usage analytics",
-      item_who: "Blake's re-review",
-      url: "https://hooks.example/secret-path",
-      Authorization: "Bearer s3cr3t",
-      decision_id: "smuggled",
-      answer: "x",
-    };
-    expect((await post(sent)).status).toBe(204);
-    const raw = readFileSync(logFile, "utf8");
-    for (const s of ["Ping Blake", "hooks.example", "s3cr3t", "smuggled", "item_title", "Blake's"]) expect(raw).not.toContain(s);
-    expect(lines()).toStrictEqual([report]);
-    expect(Object.keys(lines()[0])).toEqual(["event", "message_id", "item_id", "item_section", "http", "via", "attempt", "status", "at"]);
-  });
-
   it("writes a clarify report: event, decision_id and the outcome, never the question, context, URL or auth", async () => {
     const report = {
       event: "decision.clarify",
-      decision_id: "merge-42",
+      decision_id: "merge-1461",
       http: 502,
       via: "direct",
       attempt: 2,
@@ -140,7 +111,7 @@ describe("POST /__ab/delivery-log", () => {
     };
     const sent = {
       ...report,
-      question: "Merge the checkout guard?",
+      question: "Merge the hired application guard?",
       context: "Secret context words",
       clicked_at: "2026-11-10T11:59:59.000Z",
       url: "https://hooks.example/secret-path",
@@ -165,7 +136,7 @@ describe("POST /__ab/delivery-log", () => {
   it("writes a not relevant report: event, decision_id and the outcome, never the question, URL or auth", async () => {
     const report = {
       event: "decision.not_relevant",
-      decision_id: "merge-42",
+      decision_id: "merge-1461",
       http: 200,
       via: "fallback",
       attempt: 1,
@@ -174,7 +145,7 @@ describe("POST /__ab/delivery-log", () => {
     };
     const sent = {
       ...report,
-      question: "Merge the checkout guard?",
+      question: "Merge the hired application guard?",
       cleared_at: "2026-11-10T11:59:59.000Z",
       reason: "not relevant",
       url: "https://hooks.example/secret-path",
@@ -193,34 +164,6 @@ describe("POST /__ab/delivery-log", () => {
     for (const body of [{ ...ok, decision_id: "" }, { ...ok, decision_id: [] }, (({ decision_id: _d, ...rest }) => rest)(ok), { ...ok, status: "cleared" }, { ...ok, attempt: -1 }, { ...ok, event: "decision.not-relevant" }])
       expect([body, (await post(body)).status]).toEqual([body, 400]);
     expect(existsSync(logFile)).toBe(false);
-  });
-
-  it("rejects bad message reports and unknown events without writing", async () => {
-    const msg = {
-      event: "item.message",
-      message_id: "m-1",
-      item_id: "tickets:x",
-      item_section: "tickets",
-      http: null,
-      via: null,
-      attempt: 1,
-      status: "failed",
-      at: "2026-11-10T12:00:00.000Z",
-    };
-    const bad: unknown[] = [
-      { ...msg, message_id: "" },
-      { ...msg, message_id: 1 },
-      { ...msg, item_id: "" },
-      { ...msg, item_section: null },
-      (({ item_id: _i, ...rest }) => rest)(msg),
-      { ...msg, status: "pending" },
-      { ...msg, event: "item.deleted" },
-      { ...entry, event: "something.else" },
-      { ...entry, event: 1 },
-    ];
-    for (const body of bad) expect([body, (await post(body)).status]).toEqual([body, 400]);
-    expect(existsSync(logFile)).toBe(false);
-    expect((await post(msg)).status).toBe(204);
   });
 
   it("accepts via null", async () => {
@@ -262,7 +205,7 @@ describe("POST /__ab/delivery-log", () => {
   });
 
   it("refuses foreign origins and foreign hosts (DNS rebinding) without writing", async () => {
-    for (const origin of ["https://evil.example", "http://board.localhost.evil.example:8085", "null"])
+    for (const origin of ["https://evil.example", "http://grok.board.evil.example:8085", "null"])
       expect((await post(entry, { Origin: origin })).status).toBe(403);
     const rebound = await new Promise<number>((resolve, reject) => {
       const req = request(

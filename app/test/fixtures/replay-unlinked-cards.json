@@ -1,0 +1,111 @@
+[
+  {
+    "id": "allen-reviews-1800",
+    "title": "Allen review: download PR 1800 nit",
+    "context": "Allen wants a constant for download_name. Fixing it clears three approvals.",
+    "question": "Should Tyrol fix the download_name nit on the download PR?",
+    "what_happens_after": "Leave means the download PR merges once approvals are complete.",
+    "options": [
+      {
+        "id": "leave",
+        "label": "Leave the nit"
+      },
+      {
+        "id": "fix",
+        "label": "Fix the nit anyway"
+      }
+    ],
+    "blocking": false,
+    "card_ref": null,
+    "created_at": "2026-11-27T18:29:32.673Z",
+    "updated_at": "2026-11-27T18:32:52.402Z",
+    "answer": {
+      "answer": "custom",
+      "answer_label": "just get through without a link for this card make sure you use /correct to make sure it doesn't happen again",
+      "answered_by": "app",
+      "answered_at": "2026-11-27T18:32:44.387Z",
+      "custom_text": "just get through without a link for this card make sure you use /correct to make sure it doesn't happen again"
+    }
+  },
+  {
+    "id": "allen-reviews-2003",
+    "title": "Allen review: field selection PR 2003",
+    "context": "Allen approved with two real bugs: the 255 limit fits about 17 fields, and employees page links drop the field selection.",
+    "question": "Should Tyrol push the field selection PR fixes and file the toArray follow-up ticket?",
+    "what_happens_after": "Tyrol pushes one fix, files the ticket, and re-requests Allen.",
+    "options": [
+      {
+        "id": "yes",
+        "label": "Yes, fix and file the ticket"
+      },
+      {
+        "id": "no",
+        "label": "No, leave the field selection PR as is"
+      }
+    ],
+    "blocking": false,
+    "card_ref": null,
+    "created_at": "2026-11-27T18:29:31.547Z",
+    "updated_at": "2026-11-27T18:32:09.538Z",
+    "answer": {
+      "answer": "yes",
+      "answer_label": "Yes, fix and file the ticket",
+      "answered_by": "app",
+      "answered_at": "2026-11-27T18:32:01.539Z"
+    }
+  },
+  {
+    "id": "allen-reviews-2023",
+    "title": "Allen review: feature-map docs PR 2023",
+    "context": "Allen approved with two wording notes in the feature map doc.",
+    "question": "Should Tyrol fix the two feature-map wording notes?",
+    "what_happens_after": "Tyrol pushes one docs fix and re-requests Allen.",
+    "options": [
+      {
+        "id": "yes",
+        "label": "Yes, fix the wording"
+      },
+      {
+        "id": "no",
+        "label": "No, leave the docs PR"
+      }
+    ],
+    "blocking": false,
+    "card_ref": null,
+    "created_at": "2026-11-27T18:29:31.930Z",
+    "updated_at": "2026-11-27T18:32:19.821Z",
+    "answer": {
+      "answer": "no",
+      "answer_label": "No, leave the docs PR",
+      "answered_by": "app",
+      "answered_at": "2026-11-27T18:32:11.938Z"
+    }
+  },
+  {
+    "id": "allen-reviews-1966",
+    "title": "Allen review: department PR 1966 testing step",
+    "context": "Testing Step 10 in the department PR description cannot be run as written.",
+    "question": "Should Tyrol make one edit to the department PR description to fix Testing Step 10?",
+    "what_happens_after": "Tyrol edits that one step and nothing else.",
+    "options": [
+      {
+        "id": "yes",
+        "label": "Yes, edit the description once"
+      },
+      {
+        "id": "no",
+        "label": "No, leave the description"
+      }
+    ],
+    "blocking": false,
+    "card_ref": null,
+    "created_at": "2026-11-27T18:29:32.308Z",
+    "updated_at": "2026-11-27T18:32:26.419Z",
+    "answer": {
+      "answer": "yes",
+      "answer_label": "Yes, edit the description once",
+      "answered_by": "app",
+      "answered_at": "2026-11-27T18:32:19.719Z"
+    }
+  }
+]

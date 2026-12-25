@@ -1,24 +1,8 @@
-# Dependencies and builds
 node_modules/
 dist/
-.vite/
-
-# Secrets: app/.env.local holds the webhook URL and auth
 .env.local
 .env.*.local
-.env*.bak
-
-# Logs and runtime files (delivery log, ab log, tombstones, lock dirs)
 *.log
-*.jsonl
-*.lock
-
-# Local output: e2e screenshots and runs, board backups
-runs/
-backups/
-screenshots/
-*.png
-
 .DS_Store
 runs/*.json
 runs/*.log
@@ -28,26 +12,26 @@ app/.ab-log.jsonl
 app/.ab-cleared.jsonl
 app/.pr-feed.json
 app/.pr-feed.json.*.tmp
+app/.hotfix-pins.json
+app/.hotfix-pins.json.*.tmp
+app/.hotfix-pins.json.lock/
+app/.settings.local.json
+app/.settings.local.json.*.tmp
 desktop/.userdata/
 /data/
-
-# README screenshots are committed on purpose (example data only)
-!docs/screenshots/
-!docs/screenshots/*.png
-
-# Generated from the checked-in desktop icon source
-!desktop/icon/icon.png
+app/.hotfix-board-state.json
+app/.hotfix-board-state.json.tmp
+app/.hotfix-board-state.json.*.tmp
+app/.hotfix-board-state.json.lock*
 
 # Live board data stays local. Each file below is seeded from its committed
-# <name>.example.ts copy by scripts/seed-data.mjs (npm ci / npm run build).
+# <name>.example.ts copy by scripts/seed-data.mjs (npm run build / npm test).
 app/src/data/board.ts
 app/src/data/todos.ts
-app/src/data/project.ts
 app/src/data/crm.ts
 app/src/data/documents.ts
 app/src/data/documents-testable.ts
 app/src/data/payroll.ts
 app/src/data/payroll-testable.ts
 app/src/data/payroll-path.json
-app/src/data/projects/
 app/src/data/brachie-hotfixes.ts

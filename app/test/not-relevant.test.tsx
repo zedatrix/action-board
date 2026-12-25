@@ -7,7 +7,6 @@ import {
   CLEAR_PATH,
   createDelivery,
   FALLBACK_PATH,
-  MESSAGES_KEY,
   STORAGE_KEY,
   type DeliveryReport,
   type KeyValueStorage,
@@ -34,7 +33,7 @@ const d = (id: string, extra: object = {}): Decision => ({
 });
 const initial: Board = {
   updated_at: "2026-11-10T09:00:00.000Z",
-  decisions: [d("one", { card_ref: "https://example.com/pr/1" }), d("two", { multiSelect: true, card_ref: "PROJ-12 see notes" }), d("bare")],
+  decisions: [d("one", { card_ref: "https://example.com/pr/1" }), d("two", { multiSelect: true, card_ref: "ROWS-12 see notes" }), d("bare")],
   glance: { waiting: [], tickets: [] },
 };
 
@@ -143,9 +142,9 @@ describe("Not relevant anymore", () => {
       expect(b.className).toBe("not-relevant-btn");
       expect(b.getAttribute("type")).toBe("button");
       expect(b.disabled).toBe(false);
-      // article > .card-foot > .not-relevant > button, the footer being the card's last child.
       const group = b.parentElement!;
       expect(group.className).toBe("not-relevant");
+      expect([...group.children].map((e) => e.className)).toEqual(["clarify-btn", "not-relevant-btn"]);
       expect(group.lastElementChild).toBe(b);
       const foot = group.parentElement!;
       expect(foot.className).toBe("card-foot");
@@ -157,7 +156,6 @@ describe("Not relevant anymore", () => {
       expect(c.querySelector(".custom")!.contains(b)).toBe(false);
       expect(within(c).getAllByRole("button", { name: LABEL })).toHaveLength(1);
     }
-    // The evidence link sits on the left of the same row; without a card_ref the control is alone there.
     expect([...card("one")!.querySelector(".card-foot")!.children].map((e) => e.className)).toEqual(["evidence", "not-relevant"]);
     expect([...card("two")!.querySelector(".card-foot")!.children].map((e) => e.className)).toEqual(["evidence", "not-relevant"]);
     expect([...card("bare")!.querySelector(".card-foot")!.children].map((e) => e.className)).toEqual(["not-relevant"]);
@@ -188,7 +186,6 @@ describe("Not relevant anymore", () => {
     // Nothing is answered or stored; the card stays, Clearing... with the control disabled, until the board drops it.
     expect(shownIds()).toEqual(["one", "two", "bare"]);
     expect(window.localStorage.getItem(STORAGE_KEY) ?? "{}").toBe("{}");
-    expect(window.localStorage.getItem(MESSAGES_KEY) ?? "{}").toBe("{}");
     const status = within(card("one")!).getByRole("status");
     expect(status.textContent).toBe("Clearing...");
     expect(status.className).toBe("not-relevant-status");
@@ -289,7 +286,7 @@ describe("Not relevant anymore", () => {
     await tap("one");
     expect([webhookCalls().length, clearCalls().length]).toEqual([1, 1]);
     const alert = within(card("one")!).getByRole("alert");
-    expect(alert.textContent).toBe("Sent to your assistant, but could not clear. Try again.");
+    expect(alert.textContent).toBe("Sent to Six, but could not clear. Try again.");
     expect(alert.className).toBe("not-relevant-error");
     expect(button("one").disabled).toBe(false);
     expect(shownIds()).toEqual(["one", "two", "bare"]);
@@ -298,7 +295,7 @@ describe("Not relevant anymore", () => {
     clear = "down";
     await tap("one");
     expect([webhookCalls().length, clearCalls().length]).toEqual([1, 2]);
-    expect(within(card("one")!).getByRole("alert").textContent).toBe("Sent to your assistant, but could not clear. Try again.");
+    expect(within(card("one")!).getByRole("alert").textContent).toBe("Sent to Six, but could not clear. Try again.");
 
     clear = 200;
     await tap("one");
@@ -311,7 +308,7 @@ describe("Not relevant anymore", () => {
     clear = 404;
     await renderApp();
     await tap("two");
-    expect(within(card("two")!).getByRole("alert").textContent).toBe("Sent to your assistant, but could not clear. Try again.");
+    expect(within(card("two")!).getByRole("alert").textContent).toBe("Sent to Six, but could not clear. Try again.");
   });
 
   it("falls back to /__ab/webhook when the direct POST throws, then clears", async () => {

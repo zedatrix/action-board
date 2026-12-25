@@ -25,7 +25,6 @@ const AB = join(ROOT, "bin/ab.mjs");
 
 delete process.env.ACTION_BOARD_WEBHOOK_URL;
 delete process.env.ACTION_BOARD_WEBHOOK_AUTH;
-process.env.ACTION_BOARD_FEED = "off";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function assert(cond, msg) {
@@ -80,7 +79,7 @@ const mark = (id, opt) => run(["answer", id, opt, "--by", "chat"]);
 const decision = (id) => ({
   id,
   title: "Live board check card",
-  card_ref: "PROJ-LIVE",
+  card_ref: "ROWS-LIVE",
   context: "A throwaway card for the live board check. It measures how fast a raised card shows on the open page.",
   question: `[live] ${id}?`,
   what_happens_after: "Nothing real happens; this is the live check.",

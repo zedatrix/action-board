@@ -6,7 +6,6 @@ import {
   buildClarifyPayload,
   createDelivery,
   FALLBACK_PATH,
-  MESSAGES_KEY,
   STORAGE_KEY,
   type DeliveryReport,
   type KeyValueStorage,
@@ -117,36 +116,36 @@ async function click(id: string) {
 }
 
 describe("Explain this better", () => {
-  it("is on every open card, top right in the question row after the stamp, before the answer buttons", async () => {
+  it("is on every open card, in the footer after the answer controls and before Not relevant anymore", async () => {
     await renderApp();
     expect(shownIds()).toEqual(["one", "two", "bare"]);
     for (const id of shownIds()) {
       const b = button(id!);
       expect(b.textContent).toBe("Explain this better");
       expect(b.disabled).toBe(false);
-      const meta = b.parentElement!;
-      expect(meta.className).toBe("card-meta");
-      expect(meta.parentElement!.className).toBe("card-top");
+      const c = card(id!)!;
+      const group = b.parentElement!;
+      expect(group.className).toBe("not-relevant");
+      expect(group.parentElement!.className).toBe("card-foot");
+      expect(b.nextElementSibling!.className).toBe("not-relevant-btn");
+      const meta = c.querySelector(".card-top > .card-meta")!;
       expect(meta.previousElementSibling!.className).toBe("question");
-      // Stamp, then the priority control, then this button.
-      expect(b.previousElementSibling!.className).toBe("priority");
-      expect(b.previousElementSibling!.previousElementSibling!.className).toBe("stamp");
-      expect(card(id!)!.querySelector(".options")!.contains(b)).toBe(false);
-      const order = [...card(id!)!.querySelectorAll("button, input")].map((e) => e.textContent || e.getAttribute("aria-label"));
-      expect(order.slice(0, 4)).toEqual(["High", "Medium", "Low", "Explain this better"]);
+      expect([...meta.children].map((e) => e.className)).toEqual(["stamp", "priority"]);
+      expect(c.querySelector(".options")!.contains(b)).toBe(false);
+      const order = [...c.querySelectorAll("button, input")].map((e) => e.textContent || e.getAttribute("aria-label"));
+      expect(order.slice(0, 3)).toEqual(["High", "Medium", "Low"]);
       expect(order.slice(1)).toContain("No");
-      // The answer controls, then "Not relevant anymore" alone in the card footer.
-      expect(order.slice(-3)).toEqual(["Your own answer", "Send answer", "Not relevant anymore"]);
+      expect(order.slice(-4)).toEqual(["Your own answer", "Send answer", "Explain this better", "Not relevant anymore"]);
     }
   });
 
-  it("sits top right under the priority control when the card has no stamp", async () => {
+  it("sits in the footer when the card has no stamp", async () => {
     const { DecisionCard } = await import("../src/DecisionCard");
     const { container } = render(<DecisionCard decision={d("nostamp", { created_at: undefined })} index={1} onAnswer={vi.fn()} />);
     const meta = container.querySelector(".card-top > .card-meta")!;
     expect(meta.querySelector(".stamp")).toBeNull();
     expect(meta.firstElementChild!.className).toBe("priority");
-    const b = meta.firstElementChild!.nextElementSibling!;
+    const b = container.querySelector(".card-foot .clarify-btn")!;
     expect(b.textContent).toBe("Explain this better");
     expect(b.tagName).toBe("BUTTON");
   });
@@ -205,10 +204,10 @@ describe("Explain this better", () => {
     await click("one");
     expect(shownIds()).toEqual(["one", "two", "bare"]);
     expect(window.localStorage.getItem(STORAGE_KEY) ?? "{}").toBe("{}");
-    expect(window.localStorage.getItem(MESSAGES_KEY) ?? "{}").toBe("{}");
     expect(within(card("one")!).getByRole("status").textContent).toBe("Rewording...");
-    expect(card("one")!.querySelector(".card-top > .card-meta > .clarify-status")).toBeTruthy();
-    expect(card("one")!.querySelector(".card-meta > .clarify-status")!.previousElementSibling).toBe(button("one"));
+    const status = card("one")!.querySelector(".card-foot > .not-relevant > .clarify-status");
+    expect(status).toBeTruthy();
+    expect(status!.previousElementSibling).toBe(button("one"));
     expect(button("one").disabled).toBe(true);
     expect(within(card("two")!).queryByRole("status")).toBeNull();
     expect(button("two").disabled).toBe(false);
@@ -258,8 +257,7 @@ describe("Explain this better", () => {
     await act(async () => void (await vi.advanceTimersByTimeAsync(2500)));
     expect(webhookCalls()).toHaveLength(3);
     expect(within(card("one")!).getByRole("alert").textContent).toBe("Could not send (HTTP 502). Try again.");
-    expect(within(card("one")!).getByRole("alert").parentElement!.className).toBe("card-meta");
-    expect(card("one")!.querySelector(".card-top > .card-meta > .clarify-error")).toBeTruthy();
+    expect(card("one")!.querySelector(".card-foot > .not-relevant > .clarify-error")).toBe(within(card("one")!).getByRole("alert"));
     expect(within(card("one")!).queryByRole("status")).toBeNull();
     expect(button("one").disabled).toBe(false);
     expect(shownIds()).toEqual(["one", "two", "bare"]);

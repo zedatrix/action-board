@@ -1,0 +1,1439 @@
+{
+  "captured_at": "2026-12-07T17:08:00Z",
+  "source": "gh api repos/ROWSHR/rows-backend/pulls/1679 and /reviews (read-only)",
+  "pr": {
+    "number": 1679,
+    "state": "OPEN",
+    "isDraft": false,
+    "title": "Example PR title for EX-2",
+    "url": "https://github.com/ROWSHR/rows-backend/pull/1679",
+    "author": "example-user-5",
+    "headRefName": "feature/EX-2-example",
+    "headRefOid": "29a5314d819e08f853cc96e2d341e38b4f4e8c07",
+    "labels": [
+      "Ready For Review! 🥳",
+      "review-tier:3"
+    ]
+  },
+  "reviews": [
+    {
+      "id": 5673891015,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "05de6c19bd31da3ad0ed58260ce81813ee41348f",
+      "submitted_at": "2026-10-27T20:31:44Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5675003126,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "07ecbda244f951b5ef1cf5f9371fcc0346c3a0e0",
+      "submitted_at": "2026-10-27T21:59:30Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5675147434,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "07ecbda244f951b5ef1cf5f9371fcc0346c3a0e0",
+      "submitted_at": "2026-10-27T22:14:05Z",
+      "body": ""
+    },
+    {
+      "id": 5686444675,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "f3355a90f4aaad1533591e35f1b4a82450f3383d",
+      "submitted_at": "2026-10-28T16:51:27Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5686568473,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "f3355a90f4aaad1533591e35f1b4a82450f3383d",
+      "submitted_at": "2026-10-28T17:00:45Z",
+      "body": ""
+    },
+    {
+      "id": 5729990331,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "fc26c704fdeb89571384f5b4facea381c8f2192f",
+      "submitted_at": "2026-11-01T20:09:59Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5730029014,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "fc26c704fdeb89571384f5b4facea381c8f2192f",
+      "submitted_at": "2026-11-01T20:17:22Z",
+      "body": ""
+    },
+    {
+      "id": 5738314302,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "45e7e13f89a3f47fb0ea6fd8df8d0fdbd05839d9",
+      "submitted_at": "2026-11-02T14:45:46Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5742083906,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "61cea38d241df57b9593d05a1c00d0764c58383e",
+      "submitted_at": "2026-11-02T19:22:53Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5742476480,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "a2c629d2931672508cfa5d3f9cd606c97bdfb0c9",
+      "submitted_at": "2026-11-02T19:54:05Z",
+      "body": ""
+    },
+    {
+      "id": 5758374722,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1d7b601d3a99ddf38238afb3c701d73a8ec62f01",
+      "submitted_at": "2026-11-03T19:35:03Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5758428506,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1d7b601d3a99ddf38238afb3c701d73a8ec62f01",
+      "submitted_at": "2026-11-03T19:39:24Z",
+      "body": ""
+    },
+    {
+      "id": 5760513966,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "91720b6cbbeace418a0d6a81061600b590eae29c",
+      "submitted_at": "2026-11-03T22:40:58Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5763034035,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1c7421a8e9a6eefc98e4934f63070677ed2d5347",
+      "submitted_at": "2026-11-04T04:01:16Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5763058169,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1c7421a8e9a6eefc98e4934f63070677ed2d5347",
+      "submitted_at": "2026-11-04T04:05:23Z",
+      "body": ""
+    },
+    {
+      "id": 5772359869,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1c7421a8e9a6eefc98e4934f63070677ed2d5347",
+      "submitted_at": "2026-11-04T16:57:44Z",
+      "body": ""
+    },
+    {
+      "id": 5773792083,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "0c55c96cd5f19c3d2d6709a263ff25a54addabbc",
+      "submitted_at": "2026-11-04T18:41:38Z",
+      "body": ""
+    },
+    {
+      "id": 5774400778,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1c7421a8e9a6eefc98e4934f63070677ed2d5347",
+      "submitted_at": "2026-11-04T19:21:55Z",
+      "body": ""
+    },
+    {
+      "id": 5776317096,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "0c55c96cd5f19c3d2d6709a263ff25a54addabbc",
+      "submitted_at": "2026-11-04T21:47:40Z",
+      "body": ""
+    },
+    {
+      "id": 5778726985,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "d297048cd4f04836c990517b163b8fbeb1150f71",
+      "submitted_at": "2026-11-05T01:56:38Z",
+      "body": ""
+    },
+    {
+      "id": 5787867526,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "e785071c7ebab9e41c0c5981750b97ebbb847655",
+      "submitted_at": "2026-11-05T15:54:17Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5788476619,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "04471f3f5a127669789df08e9850dab4827b732c",
+      "submitted_at": "2026-11-05T16:38:11Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5789772981,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "04471f3f5a127669789df08e9850dab4827b732c",
+      "submitted_at": "2026-11-05T18:14:51Z",
+      "body": ""
+    },
+    {
+      "id": 5789794798,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "04471f3f5a127669789df08e9850dab4827b732c",
+      "submitted_at": "2026-11-05T18:16:33Z",
+      "body": ""
+    },
+    {
+      "id": 5789801912,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "e785071c7ebab9e41c0c5981750b97ebbb847655",
+      "submitted_at": "2026-11-05T18:17:08Z",
+      "body": ""
+    },
+    {
+      "id": 5790066206,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "88775a4ff13b51667d8a1f2e6417446644b968b3",
+      "submitted_at": "2026-11-05T18:36:41Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5793439953,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "3eb6057e4faa95b4fe2c111f71c8205df1335963",
+      "submitted_at": "2026-11-05T23:08:56Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5793643191,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "3eb6057e4faa95b4fe2c111f71c8205df1335963",
+      "submitted_at": "2026-11-05T23:35:10Z",
+      "body": ""
+    },
+    {
+      "id": 5803035492,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "81bbe0bddb3029ce161b9181984a389a103947e0",
+      "submitted_at": "2026-11-06T16:03:05Z",
+      "body": ""
+    },
+    {
+      "id": 5803621680,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "81bbe0bddb3029ce161b9181984a389a103947e0",
+      "submitted_at": "2026-11-06T16:40:14Z",
+      "body": ""
+    },
+    {
+      "id": 5807716203,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "ab11ea9789ee96897757d8f341f93509f59fcc9b",
+      "submitted_at": "2026-11-06T22:11:41Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5836244032,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "19cf695e9cc7454af8bbe16a2b8f288cbd479576",
+      "submitted_at": "2026-11-10T03:15:55Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5836282494,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "19cf695e9cc7454af8bbe16a2b8f288cbd479576",
+      "submitted_at": "2026-11-10T03:20:57Z",
+      "body": ""
+    },
+    {
+      "id": 5847683259,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "30ceeba0773cff2b46f84d63e12d13147e0503e2",
+      "submitted_at": "2026-11-10T19:02:35Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5847748545,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "30ceeba0773cff2b46f84d63e12d13147e0503e2",
+      "submitted_at": "2026-11-10T19:07:21Z",
+      "body": ""
+    },
+    {
+      "id": 5864243391,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "018c648d2dad41894d4fce9dda48038c55356927",
+      "submitted_at": "2026-11-11T19:22:45Z",
+      "body": ""
+    },
+    {
+      "id": 5864292668,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "018c648d2dad41894d4fce9dda48038c55356927",
+      "submitted_at": "2026-11-11T19:26:36Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5879651682,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "d6959eac4e4d2c2b8c9338657a9fbd7861e40681",
+      "submitted_at": "2026-11-12T18:11:16Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5880934383,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "d6959eac4e4d2c2b8c9338657a9fbd7861e40681",
+      "submitted_at": "2026-11-12T19:42:00Z",
+      "body": ""
+    },
+    {
+      "id": 5882426685,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "c1f331507f504b05d44e9034fac51d4a3d9e801f",
+      "submitted_at": "2026-11-12T21:38:32Z",
+      "body": ""
+    },
+    {
+      "id": 5895941167,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "c1f331507f504b05d44e9034fac51d4a3d9e801f",
+      "submitted_at": "2026-11-13T18:16:22Z",
+      "body": ""
+    },
+    {
+      "id": 5895982703,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "ff855fc6db4a3d1676e38cf1d6942bdc2325e44e",
+      "submitted_at": "2026-11-13T18:19:34Z",
+      "body": ""
+    },
+    {
+      "id": 5896015540,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "ff855fc6db4a3d1676e38cf1d6942bdc2325e44e",
+      "submitted_at": "2026-11-13T18:22:16Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5896672556,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "761797664fe7f07e996446d819e338f9b468710d",
+      "submitted_at": "2026-11-13T19:15:45Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 5906718771,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "19cf695e9cc7454af8bbe16a2b8f288cbd479576",
+      "submitted_at": "2026-11-14T19:30:27Z",
+      "body": ""
+    },
+    {
+      "id": 5907566962,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "ff855fc6db4a3d1676e38cf1d6942bdc2325e44e",
+      "submitted_at": "2026-11-14T22:44:24Z",
+      "body": ""
+    },
+    {
+      "id": 5907628716,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "0edac8384765f792ae17a268da924700f08a1e18",
+      "submitted_at": "2026-11-14T22:53:10Z",
+      "body": ""
+    },
+    {
+      "id": 5923469544,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "0edac8384765f792ae17a268da924700f08a1e18",
+      "submitted_at": "2026-11-16T16:25:17Z",
+      "body": ""
+    },
+    {
+      "id": 5924109007,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "206a0508ff12d4ea5f8b8fdc8bf95dbbe72cecb0",
+      "submitted_at": "2026-11-16T17:07:05Z",
+      "body": ""
+    },
+    {
+      "id": 5942455444,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "206a0508ff12d4ea5f8b8fdc8bf95dbbe72cecb0",
+      "submitted_at": "2026-11-17T16:32:13Z",
+      "body": ""
+    },
+    {
+      "id": 6043927358,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "86abdd29368f841d6ddaa858f647f0de636ebd94",
+      "submitted_at": "2026-11-24T17:11:38Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6043985803,
+      "user": {
+        "login": "claude[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "86abdd29368f841d6ddaa858f647f0de636ebd94",
+      "submitted_at": "2026-11-24T17:15:25Z",
+      "body": ""
+    },
+    {
+      "id": 6044614482,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "f2dbfd6c0deb884aee2fa02139fcec2e8e2257eb",
+      "submitted_at": "2026-11-24T17:58:24Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6044633895,
+      "user": {
+        "login": "claude[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "f2dbfd6c0deb884aee2fa02139fcec2e8e2257eb",
+      "submitted_at": "2026-11-24T17:59:46Z",
+      "body": "**Still open from earlier reviews** (1):\n- 🔴 [`app/Services/EmployeeTask/LicenseCheckTaskService.php:565`](#discussion_r4683777224) — `A completed license check can start showing a later license that HR never verified. This happens when the check was com…`\n\n_If you have decided not to act on one of these findings, resolve its thread (a reply alone leaves it open) and the next review stops counting it. To review this commit again now, use Re-run on its \"Claude Code Review\" check._\n\n<!-- bughunter:open-items:v1 count=1\nr4683777224 normal 565 app/Services/EmployeeTask/LicenseCheckTaskService.php\n-->\n\n<!-- bhfs:50683aa5fb7de70b7163d9ab806f96b7f59d8e5087b8f90e -->\n\n<!-- bhrv:a4234525dca024b5 -->"
+    },
+    {
+      "id": 6044783558,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "0b80aa9744545cbf914c426fbdf43ef2253b1104",
+      "submitted_at": "2026-11-24T18:09:50Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6044983418,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "0b80aa9744545cbf914c426fbdf43ef2253b1104",
+      "submitted_at": "2026-11-24T18:23:37Z",
+      "body": ""
+    },
+    {
+      "id": 6045123364,
+      "user": {
+        "login": "claude[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "51f0b59ff3578216441d35c81dcb407dda969019",
+      "submitted_at": "2026-11-24T18:34:00Z",
+      "body": "**Code review completed**\n\nNothing new to post: everything this review found is already covered by existing comments on this pull request or didn't merit a separate one.\n\n<!-- bhfs:032127afc36856ebcd5ad3ee775ef6c3dec2b48f352d2e87 -->\n\n<!-- bhrv:7f374fc09babdae1 -->"
+    },
+    {
+      "id": 6048370921,
+      "user": {
+        "login": "claude[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "3b5bf8a5688b19a4a3339ae6789c0ec5a64c6e17",
+      "submitted_at": "2026-11-24T22:25:16Z",
+      "body": "**No new blocking issues.** 1 optional suggestion (a nit or a note on pre-existing code) was found and not posted. Nothing in this review needs a push before merging.\n\n<!-- bhfs:796bd43885846f2ef8a950360ace1f3baa57985c8dedfa9e -->\n\n<!-- bhrv:58b31088e58da87c -->"
+    },
+    {
+      "id": 6048386829,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "3b5bf8a5688b19a4a3339ae6789c0ec5a64c6e17",
+      "submitted_at": "2026-11-24T22:26:49Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6048515709,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "3b5bf8a5688b19a4a3339ae6789c0ec5a64c6e17",
+      "submitted_at": "2026-11-24T22:38:56Z",
+      "body": ""
+    },
+    {
+      "id": 6048555148,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "3b5bf8a5688b19a4a3339ae6789c0ec5a64c6e17",
+      "submitted_at": "2026-11-24T22:42:50Z",
+      "body": ""
+    },
+    {
+      "id": 6049023769,
+      "user": {
+        "login": "claude[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "448ce380cac1b77412fb5b009d9f6deb917295f4",
+      "submitted_at": "2026-11-24T23:25:33Z",
+      "body": "**Code review found no issues**\n\nNo high-confidence issues detected in this change.\n\n<!-- bhfs:16cab22c70931cb8f6ce1bc6b335a33aaace823d5710525e -->\n\n<!-- bhrv:9a10c4576de67384 -->"
+    },
+    {
+      "id": 6064083524,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "d79072761ba530d6bd544d267026dad790c9631b",
+      "submitted_at": "2026-11-25T19:56:52Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6066167093,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "6ff2a14cb5f3778648675c5af8d0f72819fdea76",
+      "submitted_at": "2026-11-25T23:02:08Z",
+      "body": ""
+    },
+    {
+      "id": 6104644134,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "eb66d874159705bfbd31a6ccfc49db0311f9a7fa",
+      "submitted_at": "2026-11-29T20:26:37Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6104667762,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "eb66d874159705bfbd31a6ccfc49db0311f9a7fa",
+      "submitted_at": "2026-11-29T20:33:03Z",
+      "body": ""
+    },
+    {
+      "id": 6104778393,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "090319547bd86e6128493f254a00abfd9a69c3d4",
+      "submitted_at": "2026-11-29T20:59:42Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6104815290,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "090319547bd86e6128493f254a00abfd9a69c3d4",
+      "submitted_at": "2026-11-29T21:09:29Z",
+      "body": ""
+    },
+    {
+      "id": 6104888935,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "6ff2a14cb5f3778648675c5af8d0f72819fdea76",
+      "submitted_at": "2026-11-29T21:28:59Z",
+      "body": ""
+    },
+    {
+      "id": 6104889807,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "eb66d874159705bfbd31a6ccfc49db0311f9a7fa",
+      "submitted_at": "2026-11-29T21:29:13Z",
+      "body": ""
+    },
+    {
+      "id": 6104890798,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "090319547bd86e6128493f254a00abfd9a69c3d4",
+      "submitted_at": "2026-11-29T21:29:29Z",
+      "body": ""
+    },
+    {
+      "id": 6104891958,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "090319547bd86e6128493f254a00abfd9a69c3d4",
+      "submitted_at": "2026-11-29T21:29:48Z",
+      "body": ""
+    },
+    {
+      "id": 6113427107,
+      "user": {
+        "login": "example-user-3",
+        "type": "User"
+      },
+      "state": "CHANGES_REQUESTED",
+      "commit_id": "e5f4b8ea1468069cd6c8ae72d359dbfff12de836",
+      "submitted_at": "2026-11-30T13:55:41Z",
+      "body": "Two EX-2 acceptance criteria aren't met for a check that is already complete, and `docs/feature-map.md` isn't updated for the new scheduled sweep and notification. Details inline."
+    },
+    {
+      "id": 6117758795,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T18:08:56Z",
+      "body": ""
+    },
+    {
+      "id": 6117764641,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T18:09:23Z",
+      "body": ""
+    },
+    {
+      "id": 6117771875,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T18:09:48Z",
+      "body": ""
+    },
+    {
+      "id": 6117786833,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T18:10:52Z",
+      "body": ""
+    },
+    {
+      "id": 6117790949,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T18:11:08Z",
+      "body": ""
+    },
+    {
+      "id": 6117792856,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T18:11:15Z",
+      "body": ""
+    },
+    {
+      "id": 6117810039,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T18:12:31Z",
+      "body": ""
+    },
+    {
+      "id": 6117886463,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T18:17:35Z",
+      "body": ""
+    },
+    {
+      "id": 6118248547,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "e5f4b8ea1468069cd6c8ae72d359dbfff12de836",
+      "submitted_at": "2026-11-30T18:41:42Z",
+      "body": ""
+    },
+    {
+      "id": 6118250227,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "e5f4b8ea1468069cd6c8ae72d359dbfff12de836",
+      "submitted_at": "2026-11-30T18:41:47Z",
+      "body": ""
+    },
+    {
+      "id": 6118251936,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "e5f4b8ea1468069cd6c8ae72d359dbfff12de836",
+      "submitted_at": "2026-11-30T18:41:54Z",
+      "body": ""
+    },
+    {
+      "id": 6119278547,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T19:41:59Z",
+      "body": ""
+    },
+    {
+      "id": 6119286837,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T19:42:31Z",
+      "body": ""
+    },
+    {
+      "id": 6119296324,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T19:43:09Z",
+      "body": ""
+    },
+    {
+      "id": 6119313732,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T19:44:16Z",
+      "body": ""
+    },
+    {
+      "id": 6119356816,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T19:47:20Z",
+      "body": ""
+    },
+    {
+      "id": 6119360327,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T19:47:34Z",
+      "body": ""
+    },
+    {
+      "id": 6119386003,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T19:49:26Z",
+      "body": ""
+    },
+    {
+      "id": 6119391349,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "714b52d20712f55ee042944a67241cdc2f5c3e95",
+      "submitted_at": "2026-11-30T19:49:47Z",
+      "body": ""
+    },
+    {
+      "id": 6119795514,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1396edbef65b055fe189abc05410c080f8220009",
+      "submitted_at": "2026-11-30T20:16:18Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6119944893,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1396edbef65b055fe189abc05410c080f8220009",
+      "submitted_at": "2026-11-30T20:26:21Z",
+      "body": ""
+    },
+    {
+      "id": 6120013166,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "1396edbef65b055fe189abc05410c080f8220009",
+      "submitted_at": "2026-11-30T20:30:22Z",
+      "body": ""
+    },
+    {
+      "id": 6120624844,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "bfdafcd02f3062c4bacea82cc9426f76be97db38",
+      "submitted_at": "2026-11-30T21:11:53Z",
+      "body": ""
+    },
+    {
+      "id": 6121673763,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "bfdafcd02f3062c4bacea82cc9426f76be97db38",
+      "submitted_at": "2026-11-30T22:23:50Z",
+      "body": ""
+    },
+    {
+      "id": 6121788542,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "db4d28d1e8a0475019fd3f36eb461e6da26ea3a4",
+      "submitted_at": "2026-11-30T22:33:55Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6122096112,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "db4d28d1e8a0475019fd3f36eb461e6da26ea3a4",
+      "submitted_at": "2026-11-30T22:59:48Z",
+      "body": ""
+    },
+    {
+      "id": 6131905876,
+      "user": {
+        "login": "example-user-2",
+        "type": "User"
+      },
+      "state": "DISMISSED",
+      "commit_id": "5bb80ec17b6cb285900e7d7c1585eb3d79e2ee6e",
+      "submitted_at": "2026-12-01T13:11:32Z",
+      "body": ""
+    },
+    {
+      "id": 6152330899,
+      "user": {
+        "login": "example-user-3",
+        "type": "User"
+      },
+      "state": "DISMISSED",
+      "commit_id": "5bb80ec17b6cb285900e7d7c1585eb3d79e2ee6e",
+      "submitted_at": "2026-12-02T14:04:01Z",
+      "body": "nice work"
+    },
+    {
+      "id": 6154399075,
+      "user": {
+        "login": "example-user-4",
+        "type": "User"
+      },
+      "state": "DISMISSED",
+      "commit_id": "5bb80ec17b6cb285900e7d7c1585eb3d79e2ee6e",
+      "submitted_at": "2026-12-02T15:58:57Z",
+      "body": ""
+    },
+    {
+      "id": 6156411548,
+      "user": {
+        "login": "zedatrix",
+        "type": "User"
+      },
+      "state": "DISMISSED",
+      "commit_id": "5bb80ec17b6cb285900e7d7c1585eb3d79e2ee6e",
+      "submitted_at": "2026-12-02T18:23:03Z",
+      "body": "**Cally QA:** Approved at `3049a60`\n\n— Cally, Ethan's QA bot"
+    },
+    {
+      "id": 6156977470,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "2dca0ab3939b2a6f88bbfcf0eb291e71636dc067",
+      "submitted_at": "2026-12-02T18:59:50Z",
+      "body": "<!-- BUGBOT_REVIEW -->\n<!-- BUGBOT_REVIEW_STALE -->\nStale Bugbot comment from a previous run."
+    },
+    {
+      "id": 6157100668,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "2dca0ab3939b2a6f88bbfcf0eb291e71636dc067",
+      "submitted_at": "2026-12-02T19:08:09Z",
+      "body": ""
+    },
+    {
+      "id": 6172452300,
+      "user": {
+        "login": "cursor[bot]",
+        "type": "Bot"
+      },
+      "state": "COMMENTED",
+      "commit_id": "f1252ed822210dbfbb7393d7fad456511b4b07b6",
+      "submitted_at": "2026-12-03T15:06:14Z",
+      "body": "<!-- BUGBOT_REVIEW -->\nCursor Bugbot has reviewed your changes using high effort and found 1 potential issue.\n\n\n\nThere are 5 total unresolved issues (including 4 from previous reviews).\n\n<!-- BUGBOT_FIX_ALL -->\n<a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9BTExfSU5fQ1VSU09SIiwiZGF0YSI6eyJyZWRpc0tleSI6ImJ1Z2JvdC1tdWx0aTo5YTMxZGUxZS0xM2UzLTQxYTYtYTcwMS0wODVkMTYyY2Y3NWMiLCJlbmNyeXB0aW9uS2V5IjoiZFQ5MDRPMG9IVU5BTDVaZTVpSU1nV2c2UzlrMFdybnRmT1JNX3BJNkRZQSIsImJyYW5jaCI6ImZlYXR1cmUvRVgtMi1leGFtcGxlIiwicmVwb093bmVyIjoiUk9XU0hSIiwicmVwb05hbWUiOiJyb3dzLWJhY2tlbmQiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix All in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>\n<!-- /BUGBOT_FIX_ALL -->\n\n<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_BEGIN -->\n<sup>❌ Bugbot Autofix is OFF. To automatically fix reported issues with cloud agents, enable autofix in the [Cursor dashboard](https://www.cursor.com/dashboard/bugbot).</sup>\n<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_END -->\n\nWant fixes drafted automatically? **Bugbot Autofix** can create code changes for findings. A team admin can enable Autofix in the [Cursor dashboard](https://www.cursor.com/dashboard/bugbot/installation/62529).\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit f1252ed822210dbfbb7393d7fad456511b4b07b6. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>"
+    },
+    {
+      "id": 6173083599,
+      "user": {
+        "login": "zedatrix",
+        "type": "User"
+      },
+      "state": "CHANGES_REQUESTED",
+      "commit_id": "f1252ed822210dbfbb7393d7fad456511b4b07b6",
+      "submitted_at": "2026-12-03T15:40:50Z",
+      "body": "**Cally QA:** Changes requested at `f1252ed`\n\n— Cally, Ethan's QA bot"
+    },
+    {
+      "id": 6174429137,
+      "user": {
+        "login": "zedatrix",
+        "type": "User"
+      },
+      "state": "CHANGES_REQUESTED",
+      "commit_id": "3da0cba29eb53622260c00ae3a1eb7fc63be6cbc",
+      "submitted_at": "2026-12-03T16:57:24Z",
+      "body": "**Cally QA:** Changes requested at `3da0cba`\n\n— Cally, Ethan's QA bot"
+    },
+    {
+      "id": 6175280366,
+      "user": {
+        "login": "zedatrix",
+        "type": "User"
+      },
+      "state": "DISMISSED",
+      "commit_id": "5709c4ec7d36f007eb628530bd7f108f021b8bba",
+      "submitted_at": "2026-12-03T17:47:08Z",
+      "body": "**Cally QA:** Changes requested at `5709c4e`\n\n— Cally, Ethan's QA bot"
+    },
+    {
+      "id": 6176248434,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "5709c4ec7d36f007eb628530bd7f108f021b8bba",
+      "submitted_at": "2026-12-03T18:47:04Z",
+      "body": ""
+    },
+    {
+      "id": 6176250228,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "5709c4ec7d36f007eb628530bd7f108f021b8bba",
+      "submitted_at": "2026-12-03T18:47:12Z",
+      "body": ""
+    },
+    {
+      "id": 6176331034,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "3da0cba29eb53622260c00ae3a1eb7fc63be6cbc",
+      "submitted_at": "2026-12-03T18:52:44Z",
+      "body": ""
+    },
+    {
+      "id": 6176641210,
+      "user": {
+        "login": "example-user-4",
+        "type": "User"
+      },
+      "state": "DISMISSED",
+      "commit_id": "ea319525243bbb2a865ced95e0de876ae09b7e20",
+      "submitted_at": "2026-12-03T19:11:27Z",
+      "body": ""
+    },
+    {
+      "id": 6179104338,
+      "user": {
+        "login": "zedatrix",
+        "type": "User"
+      },
+      "state": "CHANGES_REQUESTED",
+      "commit_id": "e06fae2f27cd70d06735957528f34dd525e6a094",
+      "submitted_at": "2026-12-03T21:41:48Z",
+      "body": "**Cally QA:** Changes requested at `e06fae2`\n\n— Cally, Ethan's QA bot"
+    },
+    {
+      "id": 6180040516,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "e06fae2f27cd70d06735957528f34dd525e6a094",
+      "submitted_at": "2026-12-03T22:52:05Z",
+      "body": ""
+    },
+    {
+      "id": 6180630655,
+      "user": {
+        "login": "zedatrix",
+        "type": "User"
+      },
+      "state": "CHANGES_REQUESTED",
+      "commit_id": "bc83a5576112d97a6886491b5c581c3c9b86b6ab",
+      "submitted_at": "2026-12-03T23:42:32Z",
+      "body": "**Cally QA:** Changes requested at `bc83a55`\n\n— Cally, Ethan's QA bot"
+    },
+    {
+      "id": 6181041636,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "bc83a5576112d97a6886491b5c581c3c9b86b6ab",
+      "submitted_at": "2026-12-04T00:19:20Z",
+      "body": ""
+    },
+    {
+      "id": 6181042727,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "bc83a5576112d97a6886491b5c581c3c9b86b6ab",
+      "submitted_at": "2026-12-04T00:19:26Z",
+      "body": ""
+    },
+    {
+      "id": 6181322991,
+      "user": {
+        "login": "zedatrix",
+        "type": "User"
+      },
+      "state": "DISMISSED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-04T00:52:07Z",
+      "body": "**Cally QA:** Approved at `df92ee3`\n\n— Cally, Ethan's QA bot"
+    },
+    {
+      "id": 6194544313,
+      "user": {
+        "login": "example-user-3",
+        "type": "User"
+      },
+      "state": "DISMISSED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-04T18:30:21Z",
+      "body": "nice work"
+    },
+    {
+      "id": 6196194496,
+      "user": {
+        "login": "example-user-4",
+        "type": "User"
+      },
+      "state": "CHANGES_REQUESTED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-05T00:14:54Z",
+      "body": ""
+    },
+    {
+      "id": 6205726309,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-05T20:23:59Z",
+      "body": ""
+    },
+    {
+      "id": 6205733890,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-05T20:25:38Z",
+      "body": ""
+    },
+    {
+      "id": 6211691655,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-06T16:01:16Z",
+      "body": ""
+    },
+    {
+      "id": 6211692375,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-06T16:01:22Z",
+      "body": ""
+    },
+    {
+      "id": 6211693725,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-06T16:01:37Z",
+      "body": ""
+    },
+    {
+      "id": 6211694542,
+      "user": {
+        "login": "example-user-5",
+        "type": "User"
+      },
+      "state": "COMMENTED",
+      "commit_id": "c00332006f4cf843a4d47a1c85e2f743566d4676",
+      "submitted_at": "2026-12-06T16:01:45Z",
+      "body": ""
+    },
+    {
+      "id": 6215202170,
+      "user": {
+        "login": "example-user-4",
+        "type": "User"
+      },
+      "state": "APPROVED",
+      "commit_id": "29a5314d819e08f853cc96e2d341e38b4f4e8c07",
+      "submitted_at": "2026-12-07T03:18:27Z",
+      "body": ""
+    },
+    {
+      "id": 6223597375,
+      "user": {
+        "login": "example-user-3",
+        "type": "User"
+      },
+      "state": "APPROVED",
+      "commit_id": "29a5314d819e08f853cc96e2d341e38b4f4e8c07",
+      "submitted_at": "2026-12-07T14:59:36Z",
+      "body": ""
+    }
+  ]
+}

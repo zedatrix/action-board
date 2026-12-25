@@ -1,0 +1,235 @@
+{
+  "viewer": {
+    "login": "zedatrix"
+  },
+  "pullRequest": {
+    "number": 1986,
+    "url": "https://github.com/ROWSHR/rows-backend/pull/1986",
+    "repository": {
+      "name": "rows-backend"
+    },
+    "author": {
+      "login": "zedatrix"
+    },
+    "headRefOid": "4da8ec8913b8b888820645a79ecb079222d43dd3",
+    "reviewDecision": "CHANGES_REQUESTED",
+    "totalCommentsCount": 87,
+    "reviewRequests": {
+      "nodes": [
+        {
+          "requestedReviewer": {
+            "__typename": "User",
+            "login": "example-user-1"
+          }
+        }
+      ]
+    },
+    "latestReviews": {
+      "nodes": [
+        {
+          "author": {
+            "login": "example-user-2",
+            "__typename": "User"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-11-26T21:20:37Z",
+          "commit": {
+            "oid": "4da8ec8913b8b888820645a79ecb079222d43dd3"
+          },
+          "body": ""
+        },
+        {
+          "author": {
+            "login": "cursor",
+            "__typename": "Bot"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-11-26T17:20:42Z",
+          "commit": {
+            "oid": "d8bf88f128d2765de3f1fcb7b749493e40a2e8ac"
+          },
+          "body": ""
+        },
+        {
+          "author": {
+            "login": "example-user-3",
+            "__typename": "User"
+          },
+          "state": "APPROVED",
+          "submittedAt": "2026-11-26T19:56:12Z",
+          "commit": {
+            "oid": "4da8ec8913b8b888820645a79ecb079222d43dd3"
+          },
+          "body": "Nice"
+        }
+      ]
+    },
+    "latestOpinionatedReviews": {
+      "nodes": [
+        {
+          "author": {
+            "login": "example-user-3",
+            "__typename": "User"
+          },
+          "state": "APPROVED",
+          "submittedAt": "2026-11-26T19:56:12Z",
+          "commit": {
+            "oid": "4da8ec8913b8b888820645a79ecb079222d43dd3"
+          }
+        },
+        {
+          "author": {
+            "login": "example-user-1",
+            "__typename": "User"
+          },
+          "state": "CHANGES_REQUESTED",
+          "submittedAt": "2026-11-25T22:19:46Z",
+          "commit": {
+            "oid": "05e275599c85c31ebc1ac3c8bcbbac1daae6fb4a"
+          }
+        }
+      ]
+    },
+    "reviewThreads": {
+      "totalCount": 29,
+      "nodes": [
+        {
+          "id": "PRRT_kwDONqQh2867K3nr",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867K3nu",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867LJ9x",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867OUQc",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867OUQj",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867YCNo",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867hnyu",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867hnzE",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867iWo2",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867ivuR",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867ivue",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867kmKQ",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2867lBTU",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgXf",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgXl",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgXo",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgXu",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgXy",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgX5",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgX_",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgYC",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgYH",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgYK",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IgYQ",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868IiVr",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868Joec",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868cOXK",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868f6L_",
+          "isResolved": true
+        },
+        {
+          "id": "PRRT_kwDONqQh2868kDWP",
+          "isResolved": false
+        }
+      ]
+    }
+  },
+  "threadNodes": [
+    {
+      "id": "PRRT_kwDONqQh2868kDWP",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 4713451142,
+            "author": {
+              "login": "example-user-2",
+              "__typename": "User"
+            },
+            "createdAt": "2026-11-26T21:20:33Z",
+            "body": "**The feature today**\n- [EX-1](https://linear.app/rows/issue/EX-1): Slack error alerts now say what failed, and the same error doesn't post over and over. The first alert for an error claims",
+            "url": "https://github.com/ROWSHR/rows-backend/pull/1986#discussion_r4713451142",
+            "path": "tests/Unit/Logging/SlackAlertHandlerTest.php"
+          }
+        ]
+      }
+    }
+  ]
+}

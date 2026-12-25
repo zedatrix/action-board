@@ -1,6 +1,7 @@
 // Pure board logic for the desktop app. No electron imports so node --test can run it.
 
-// Same rule as the page's "Needs you": a decision with any answer is not open.
+// The dock and the queue both treat file answers as final. The page also hides a local app answer
+// until the file records it or the decision is re-raised. The dock counts open decisions in the file.
 function openCards(board) {
   const decisions = board && Array.isArray(board.decisions) ? board.decisions : [];
   return decisions.filter((d) => d && typeof d === "object" && d.id != null && !d.answer);

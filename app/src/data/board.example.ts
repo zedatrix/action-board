@@ -1,4 +1,6 @@
+// @ts-nocheck
 import type { Board } from "./types";
+// Edit freely.
 // An example board. Edit freely, but prefer bin/ab.mjs: it validates, locks and stamps every write.
 // Everything between the two marker lines must stay valid JSON.
 // Shape (types in ./types.ts):

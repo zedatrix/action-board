@@ -35,13 +35,11 @@ describe("DecisionCard: priority control", () => {
     expect(segments(card).map((b) => b.textContent)).toEqual(["High", "Medium", "Low"]);
     expect(segments(card).map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
     expect(card.dataset.priority).toBe("medium");
-    // In .card-meta (inside .card-top), after the stamp and before Explain this better. No top-left row any more.
     const group = within(card).getByRole("group", { name: "Priority" });
     expect(group.className).toBe("priority");
     expect(group.parentElement!.className).toBe("card-meta");
     expect(group.parentElement!.parentElement!.className).toBe("card-top");
-    expect(group.previousElementSibling!.className).toBe("stamp");
-    expect(group.nextElementSibling!.textContent).toBe("Explain this better");
+    expect([...group.parentElement!.children].map((e) => e.className)).toEqual(["stamp", "priority"]);
     expect(card.querySelector(".priority-row")).toBeNull();
     expect(card.firstElementChild!.className).toBe("context");
   });
@@ -49,8 +47,7 @@ describe("DecisionCard: priority control", () => {
   it("puts the control first in the meta column when there is no stamp", () => {
     const { container } = render(<DecisionCard decision={d("x", { created_at: undefined })} index={1} onAnswer={vi.fn()} />);
     const meta = container.querySelector(".card-top > .card-meta")!;
-    expect(meta.firstElementChild!.className).toBe("priority");
-    expect(meta.firstElementChild!.nextElementSibling!.className).toBe("clarify-btn");
+    expect([...meta.children].map((e) => e.className)).toEqual(["priority"]);
   });
 
   it.each(["high", "medium", "low"] as const)("presses the %s segment and labels the badge with text", (level) => {
@@ -91,13 +88,13 @@ describe("DecisionCard: priority control", () => {
     const err = within(r.container).getByRole("alert");
     expect(err.className).toBe("priority-error");
     expect(err.textContent).toBe("Could not save priority. Try again.");
-    // Last line of the top-right meta column, after the Explain this better status lines.
     expect(err.parentElement!.className).toBe("card-meta");
     expect(err.parentElement!.parentElement!.className).toBe("card-top");
     expect(err.parentElement!.lastElementChild).toBe(err);
     r.rerender(<DecisionCard decision={d("x")} index={1} onAnswer={vi.fn()} priorityError clarify={{ status: "failed", http: 500 }} />);
     const meta = r.container.querySelector(".card-meta")!;
-    expect([...meta.children].map((e) => e.className)).toEqual(["stamp", "priority", "clarify-btn", "clarify-error", "priority-error"]);
+    expect([...meta.children].map((e) => e.className)).toEqual(["stamp", "priority", "priority-error"]);
+    expect(r.container.querySelector(".card-foot .clarify-error")).toBeTruthy();
   });
 });
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Dev-server stream (see server/live.ts): one Server-Sent Events route with a named event per data file.
 export const EVENTS_PATH = "/__ab/events";
@@ -70,8 +70,10 @@ function reopenIfClosed() {
 // The data as the dev server currently has it. Starts from the bundled value, then follows the feed's event
 // on EVENTS_PATH. While the stream is down it polls feed.path every feed.pollMs (POLL_MS) until the stream is back,
 // and it refetches when the window regains focus or becomes visible.
-export function useLiveFeed<T>(initial: T, feed: Feed<T>): T {
+export function useLiveFeed<T>(initial: T, feed: Feed<T>, onEvent?: () => void): T {
   const [value, setValue] = useState(initial);
+  const eventCallback = useRef(onEvent);
+  useEffect(() => { eventCallback.current = onEvent; }, [onEvent]);
 
   useEffect(() => {
     let lastJson = JSON.stringify(initial);
@@ -124,6 +126,7 @@ export function useLiveFeed<T>(initial: T, feed: Feed<T>): T {
         streamSeq++;
         stopPolling();
         apply(json);
+        eventCallback.current?.();
       },
       open: stopPolling,
       error: startPolling,

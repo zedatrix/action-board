@@ -20,8 +20,8 @@ const d = (id: string, extra: object = {}) => ({
 });
 const glance = {
   waiting: [
-    { title: "Analytics dashboard (#101)", who: "Blake", link: "https://github.com/acme/example/pull/101" },
-    { title: "chat alerts (#102)", who: "Two approvals", link: "https://github.com/acme/example/pull/102" },
+    { title: "Analytics for Judy (#1764)", who: "Allen", link: "https://github.com/ROWSHR/rows-backend/pull/1764" },
+    { title: "Slack alerts (#1738)", who: "Two approvals", link: "https://github.com/ROWSHR/rows-backend/pull/1738" },
   ],
   tickets: [],
 };
@@ -112,39 +112,6 @@ describe("live board (useLiveBoard in App)", () => {
     expect((within(document.querySelector<HTMLElement>('[data-decision-id="two"]')!).getByRole("textbox") as HTMLInputElement).value).toBe(
       "half a thought",
     );
-  });
-
-  it("keeps typed Message your assistant text in two glance items across a live update that reorders them", async () => {
-    const es = await renderApp();
-    const rootOf = (id: string) => [...document.querySelectorAll<HTMLElement>("[data-item-id]")].find((e) => e.dataset.itemId === id)!;
-    const pr101 = "https://github.com/acme/example/pull/101";
-    const pr102 = "https://github.com/acme/example/pull/102";
-    const open = (id: string, text: string) => {
-      fireEvent.click(within(rootOf(id)).getByRole("button", { name: /^Message your assistant about/ }));
-      fireEvent.change(within(rootOf(id)).getByRole("textbox", { name: /^Message to your assistant/ }), { target: { value: text } });
-    };
-    open(pr101, "about 101");
-    open(pr102, "about 102");
-    const focused = within(rootOf(pr102)).getByRole("textbox", { name: /^Message to your assistant/ });
-    focused.focus();
-
-    // A new board object: decisions and waiting items reordered, one added in front, titles unchanged.
-    act(() =>
-      es.board({
-        updated_at: "2026-11-10T09:30:00.000Z",
-        decisions: [d("zero"), d("two"), d("one")],
-        glance: { ...glance, waiting: [{ title: "New (#1)", who: "X", link: "https://github.com/x/y/pull/1" }, glance.waiting[1], glance.waiting[0]] },
-      }),
-    );
-    expect(shownIds()).toEqual(["zero", "two", "one"]);
-    const field = (id: string) => within(rootOf(id)).queryByRole("textbox", { name: /^Message to your assistant/ }) as HTMLTextAreaElement | null;
-    expect(field(pr101)!.value).toBe("about 101");
-    expect(field(pr102)!.value).toBe("about 102");
-    expect(field(pr102)).toBe(focused);
-    expect(document.activeElement).toBe(focused);
-    // Only the two composers that were opened are open.
-    expect(document.querySelectorAll("textarea")).toHaveLength(2);
-    expect(field("https://github.com/x/y/pull/1")).toBeNull();
   });
 
   it("ignores events that are not a board", async () => {

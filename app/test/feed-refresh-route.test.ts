@@ -1,7 +1,8 @@
 import { createServer, request, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createPrFeed, type Gh, type PrFeedSource, type RefreshResult } from "../server/feed";
+import { HOTFIX_SEARCH_QUERY, createPrFeed, type Gh, type PrFeedSource, type RefreshResult } from "../server/feed";
+import { isRepoQuery, repoPage } from "./feed-pr";
 import { FEED_REFRESH_ROUTE, feedRefreshHandler } from "../vite.config";
 
 // POST /__ab/feed/refresh on a plain HTTP server, in front of a PR feed with a fake gh (no network) and a fake clock.
@@ -16,12 +17,14 @@ let remaining = 4000;
 const page = () =>
   JSON.stringify({
     data: {
-      viewer: { login: "user" },
+      viewer: { login: "ethan" },
       rateLimit: { cost: 5, remaining, limit: 5000, resetAt: "2026-11-26T16:00:00Z" },
       search: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] },
     },
   });
-const gh: Gh = () => {
+const gh: Gh = async (args) => {
+  if (isRepoQuery(args)) return repoPage(undefined, { remaining, limit: 5000, resetAt: "2026-11-26T16:00:00Z" });
+  if (args.includes(`q=${HOTFIX_SEARCH_QUERY}`) || args.some((arg) => arg.startsWith("reviewer="))) return page();
   calls++;
   return new Promise((resolve) => (release = () => resolve(page())));
 };
@@ -46,7 +49,7 @@ afterEach(async () => {
   remaining = 4000;
 });
 
-const newFeed = () => (feed = createPrFeed({ repos: ["acme/example-api"], gh, now: () => new Date(t), log: () => {} }));
+const newFeed = () => (feed = createPrFeed({ gh, now: () => new Date(t), log: () => {} }));
 
 const post = (opts: { body?: string; headers?: Record<string, string>; method?: string } = {}) =>
   fetch(`${base}${FEED_REFRESH_ROUTE}`, { method: opts.method ?? "POST", headers: opts.headers, body: opts.body }).then(async (r) => ({
@@ -79,7 +82,7 @@ describe("POST /__ab/feed/refresh", () => {
     // An empty body or a small JSON one, with or without a JSON content type.
     expect((await post({ body: "{}", headers: { "Content-Type": "application/json" } })).body).toEqual({ ok: true, started: true });
     expect(calls).toBe(2);
-    expect((await post({ headers: { Origin: "http://board.localhost:8085" } })).body).toEqual({ ok: true, started: false, reason: "in-flight" });
+    expect((await post({ headers: { Origin: "http://grok.board:8085" } })).body).toEqual({ ok: true, started: false, reason: "in-flight" });
   });
 
   it("answers quota when the quota guard says to wait", async () => {
@@ -100,8 +103,8 @@ describe("POST /__ab/feed/refresh", () => {
     const no = { ok: false };
     expect(await post({ method: "GET" })).toMatchObject({ status: 405, body: no });
     expect(await raw("evil.example:8085")).toBe(403);
-    expect(await raw("board.localhost.evil.example")).toBe(403);
-    for (const origin of ["https://evil.example", "http://board.localhost.evil.example:8085", "null"]) expect(await post({ headers: { Origin: origin } })).toMatchObject({ status: 403, body: no });
+    expect(await raw("grok.board.evil.example")).toBe(403);
+    for (const origin of ["https://evil.example", "http://grok.board.evil.example:8085", "null"]) expect(await post({ headers: { Origin: origin } })).toMatchObject({ status: 403, body: no });
     expect(await post({ headers: { "Content-Type": "text/plain" }, body: "{}" })).toMatchObject({ status: 415, body: no });
     expect(await post({ headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "a=1" })).toMatchObject({ status: 415, body: no });
     expect(await post({ headers: { "Content-Type": "application/json" }, body: "{nope" })).toMatchObject({ status: 400, body: no });

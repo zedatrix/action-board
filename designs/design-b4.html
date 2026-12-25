@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Action Board — B4 Cobalt fuchsia</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root {
+    --bg: #08080F;
+    --surface: #13131E;
+    --surface-2: #1B1B2A;
+    --border: #2C2C44;
+    --text: #F6F5FB;
+    --muted: #B4B2C4;
+    --quiet: #9A98AC;
+    --cobalt: #4F7CFF;
+    --fuchsia: #F24BFF;
+    --ink: #0B0814;
+    --grad: linear-gradient(90deg, #4F7CFF, #F24BFF);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { display: flex; flex-direction: column; }
+  header {
+    height: 66px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 0 32px;
+    background: #0B0B14;
+    border-bottom: none;
+    position: relative;
+    flex-shrink: 0;
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--grad);
+  }
+  .wordmark {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .wordmark .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 99px;
+    background: var(--grad);
+    box-shadow: 0 0 0 4px rgba(79,124,255,0.18);
+  }
+  .cmd {
+    flex: 1;
+    max-width: 520px;
+    margin-left: 8px;
+    height: 40px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    color: var(--quiet);
+    font-size: 14.5px;
+    gap: 8px;
+  }
+  .cmd kbd {
+    margin-left: auto;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: var(--quiet);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .meta {
+    margin-left: auto;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .shell {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    min-height: 0;
+  }
+  .left {
+    padding: 28px 32px 16px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .right {
+    padding: 28px 26px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0;
+    background: #06060C;
+  }
+  .kicker {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--grad);
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    margin-bottom: 22px;
+    width: fit-content;
+  }
+  .kicker .n {
+    letter-spacing: 0;
+    color: var(--text);
+    background: var(--ink);
+    border-radius: 6px;
+    padding: 0 8px;
+    font-size: 13px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .queue { display: flex; flex-direction: column; gap: 20px; }
+  .row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px 24px;
+  }
+  .row-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .idx {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--grad);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .question {
+    font-size: 19.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    text-wrap: pretty;
+  }
+  .after {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0 0 18px 44px;
+  }
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-left: 44px;
+    margin-bottom: 16px;
+  }
+  .btn {
+    appearance: none;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: default;
+    background: var(--grad);
+    color: var(--ink);
+  }
+  .btn.ghost {
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .evidence {
+    margin-left: 44px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--quiet);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .evidence::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--grad);
+  }
+  .queue-end {
+    margin-top: 22px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7A7890;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .queue-end::before,
+  .queue-end::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: var(--border);
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0 0 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel h2 {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--grad);
+    padding: 12px 18px;
+    margin: 0 0 6px;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 18px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .item + .item { border-top: 1px solid var(--border); }
+  .item .title {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item .who, .item .reason {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .item .status {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--cobalt);
+    padding: 4px 9px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .item .status.review {
+    background: var(--fuchsia);
+  }
+  .tid {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--quiet);
+    margin-right: 10px;
+  }
+  footer {
+    height: 36px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: #8C8AA0;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wordmark"><span class="dot"></span>action-board</div>
+    <div class="cmd">Search decisions, PRs, tickets… <kbd>⌘K</kbd></div>
+    <div class="meta">Tue 10 Nov  ·  local</div>
+  </header>
+  <div class="shell">
+    <section class="left">
+      <div class="kicker">Needs you <span class="n">2</span></div>
+      <div class="queue">
+        <article class="row">
+          <div class="row-top"><span class="idx">1</span><h1 class="question">The past-due billing banner dismiss PR is waiting on QA. Should I ask Cally to score it now?</h1></div>
+          <p class="after">After you answer, I’ll send Cally a priority note with the PR, or leave it until you say otherwise.</p>
+          <div class="actions">
+            <button class="btn">Ask Cally now</button>
+            <button class="btn ghost">Leave it</button>
+          </div>
+          <a class="evidence" href="#">rows-frontend#1550</a>
+        </article>
+        <article class="row">
+          <div class="row-top"><span class="idx">2</span><h1 class="question">The hired application error PR has been waiting on Avi for two days. Should I nudge him?</h1></div>
+          <p class="after">After you answer, I’ll send Avi a short note on the PR, or I’ll check again tomorrow.</p>
+          <div class="actions">
+            <button class="btn">Nudge Avi</button>
+            <button class="btn ghost">Check tomorrow</button>
+            <button class="btn ghost">Leave it</button>
+          </div>
+          <a class="evidence" href="#">rows-frontend#1461</a>
+        </article>
+      </div>
+      <div class="queue-end">End of queue</div>
+    </section>
+    <aside class="right">
+      <div class="panel">
+        <h2>Waiting on others</h2>
+        <a class="item" href="#"><span class="title">Past-due billing banner dismiss PR (#1550)</span><span class="who">Cally</span></a>
+        <a class="item" href="#"><span class="title">Hired application error PR (#1461)</span><span class="who">Avi</span></a>
+        <a class="item" href="#"><span class="title">Employee management analytics PR (#1764)</span><span class="who">Allen</span></a>
+        <a class="item" href="#"><span class="title">SYM-127: admin API key auth (#32)</span><span class="who">Tyrol</span></a>
+      </div>
+      <div class="panel">
+        <h2>Parked</h2>
+        <a class="item" href="#"><span class="title">#1764 follow-ups</span><span class="reason">standing rule</span></a>
+        <a class="item" href="#"><span class="title">Action Board Cloudflare store</span><span class="reason">pending redesign</span></a>
+      </div>
+      <div class="panel">
+        <h2>Open tickets this cycle</h2>
+        <a class="item" href="#"><span class="title"><span class="tid">EX-1</span>Example ticket one</span><span class="status">in progress</span></a>
+        <a class="item" href="#"><span class="title"><span class="tid">EX-2</span>Example ticket two</span><span class="status review">in review</span></a>
+        <a class="item" href="#"><span class="title"><span class="tid">SYM-127</span>Admin API key authentication</span><span class="status">in progress</span></a>
+        <a class="item" href="#"><span class="title"><span class="tid">SYM-128</span>Past-due banner acknowledgments</span><span class="status">in progress</span></a>
+      </div>
+    </aside>
+  </div>
+  <footer>example data · design draft B4 · cobalt fuchsia · not live</footer>
+</body>
+</html>

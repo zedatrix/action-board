@@ -112,7 +112,7 @@ describe("POST /__ab/priority", () => {
   it("runs ab priority: only that card's priority changes, every other card is identical", async () => {
     const before = read();
     const text = readFileSync(file, "utf8");
-    expect(await post({ id: "target", priority: "high" }, { Origin: "http://board.localhost:8085" })).toEqual([200, JSON.stringify({ ok: true, priority: "high" })]);
+    expect(await post({ id: "target", priority: "high" }, { Origin: "http://grok.board:8085" })).toEqual([200, JSON.stringify({ ok: true, priority: "high" })]);
     const after = read();
     expect(after.decisions.map((x) => x.id)).toEqual(before.decisions.map((x) => x.id));
     for (const [i, x] of after.decisions.entries()) {
@@ -160,8 +160,8 @@ describe("POST /__ab/priority", () => {
     expect([get.status, await get.text()]).toEqual([405, NO]);
     await refused(405, () => fetch(`${base}${PRIORITY_ROUTE}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: "{}" }).then(async (r) => [r.status, await r.text()] as const));
     await refused(403, () => rawPost("evil.example:8085", JSON.stringify({ id: "target", priority: "high" })));
-    await refused(403, () => rawPost("board.localhost.evil.example", JSON.stringify({ id: "target", priority: "high" })));
-    for (const origin of ["https://evil.example", "http://board.localhost.evil.example:8085", "null"])
+    await refused(403, () => rawPost("grok.board.evil.example", JSON.stringify({ id: "target", priority: "high" })));
+    for (const origin of ["https://evil.example", "http://grok.board.evil.example:8085", "null"])
       await refused(403, () => post({ id: "target", priority: "high" }, { Origin: origin }));
     await refused(415, () => post({ id: "target", priority: "high" }, { "Content-Type": "text/plain" }));
   });

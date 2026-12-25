@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { HotMark, PrFields } from "./data/types";
-import { etTime } from "./eastern";
+import { etTime } from "./payroll";
 import { linkKey } from "./prFeed";
 import { canonicalPrUrl, hotMark, type HotMap } from "./prs";
 
@@ -8,7 +8,7 @@ import { canonicalPrUrl, hotMark, type HotMap } from "./prs";
 // log. It never calls GitHub or touches labels.
 export const HOT_PATH = "/__ab/hot";
 // Who the server records for the page's toggles (HOT_BY in vite.config.ts), shown until the reply has the real mark.
-const PAGE_BY = "user";
+const PAGE_BY = "ethan";
 const FAILED = "Couldn't save HOT. Try again.";
 
 // Toggles one PR. Returns the mark the server wrote (or already had), or null for any failure.
@@ -45,6 +45,7 @@ export function useHotToggles(boardHot: HotMap) {
     return out;
   }, [boardHot, local]);
   const pending = useCallback((link: unknown) => local[linkKey(link)]?.pending === true, [local]);
+  const error = useCallback((link: unknown) => errors[linkKey(link)], [errors]);
   const toggle = useCallback(async (link: string, next: boolean) => {
     const key = linkKey(link);
     setErrors((e) => without(e, key));
@@ -53,7 +54,7 @@ export function useHotToggles(boardHot: HotMap) {
     setLocal((l) => (mark ? { ...l, [key]: { mark, pending: false } } : without(l, key)));
     if (!mark) setErrors((e) => ({ ...e, [key]: FAILED }));
   }, []);
-  return { hot, pending, error: (link: unknown) => errors[linkKey(link)], toggle };
+  return { hot, pending, error, toggle };
 }
 
 // A row's mark: its hot map entry, else the glance item's own hot_by / hot_at.
@@ -63,7 +64,7 @@ export function markOf(item: PrFields & { link?: unknown }, hot: HotMap): HotMar
   return item.hot_by && item.hot_at ? { hot: item.hot === true, by: item.hot_by, at: item.hot_at } : undefined;
 }
 
-// "HOT by user 10:04 AM ET", or "HOT removed by ..." for an unhot.
+// "HOT by ethan 10:04 AM ET", or "HOT removed by ..." for an unhot.
 export const markText = (m: HotMark) => `${m.hot ? "HOT" : "HOT removed"} by ${m.by} ${etTime(m.at)}`;
 
 // Outline flame when off, solid orange when on. A button outside the row's link, so it never opens the PR.

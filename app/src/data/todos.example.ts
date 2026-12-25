@@ -9,8 +9,26 @@ import type { Todos } from "./types";
 export const todos: Todos =
 /* TODOS-JSON-START */
 {
-  "updated_at": "2026-11-23T15:00:00.000Z",
-  "items": []
+  "updated_at": "2026-12-25T20:46:10.233Z",
+  "items": [
+    {
+      "id": "example-to-do-send-the-preview-43a579",
+      "name": "Example to-do: send the preview",
+      "priority": "high",
+      "comments": [],
+      "created_at": "2026-12-25T20:46:07.761Z",
+      "updated_at": "2026-12-25T20:46:07.761Z"
+    },
+    {
+      "id": "example-subtask-check-the-mobile-layout-9024aa",
+      "name": "Example subtask: check the mobile layout",
+      "priority": "medium",
+      "parent_id": "example-to-do-send-the-preview-43a579",
+      "comments": [],
+      "created_at": "2026-12-25T20:46:10.233Z",
+      "updated_at": "2026-12-25T20:46:10.233Z"
+    }
+  ]
 }
 /* TODOS-JSON-END */
 ;

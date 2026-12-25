@@ -88,7 +88,7 @@ const post = (body: unknown, headers: Record<string, string> = {}, url = base) =
     body: typeof body === "string" ? body : JSON.stringify(body),
   }).then(async (r) => [r.status, await r.text()] as const);
 const ok = async (body: unknown) => {
-  const [status, text] = await post(body, { Origin: "http://board.localhost:8085" });
+  const [status, text] = await post(body, { Origin: "http://grok.board:8085" });
   expect([status, text]).toEqual([200, expect.any(String)]);
   const r = JSON.parse(text);
   expect(Object.keys(r)).toEqual(["ok", "todo"]);
@@ -118,10 +118,10 @@ async function refused(code: number, send: () => Promise<number | readonly [numb
 describe("POST /__ab/todo", () => {
   it("add: runs ab todo-add (quick parsed by ab) and replies with the stored to-do", async () => {
     const text = readFileSync(file, "utf8");
-    const t = await ok({ action: "add", quick: "call the vendor Friday 3pm p1" });
-    expect(t).toMatchObject({ name: "call the vendor Friday 3pm", priority: "urgent", comments: [] });
+    const t = await ok({ action: "add", quick: "call Fuchs Friday 3pm p1" });
+    expect(t).toMatchObject({ name: "call Fuchs Friday 3pm", priority: "urgent", comments: [] });
     expect(t).not.toHaveProperty("due");
-    expect(t.id).toMatch(/^call-the-vendor-friday-3pm-[0-9a-f]{6}$/);
+    expect(t.id).toMatch(/^call-fuchs-friday-3pm-[0-9a-f]{6}$/);
     expect(find(t.id)).toEqual(t);
     expect(read().items.map((x) => x.id)).toEqual(["lease", "old", t.id]);
     // The wrapper outside the markers is untouched; ab logged it next to the app.
@@ -134,24 +134,27 @@ describe("POST /__ab/todo", () => {
     expect(sub).toMatchObject({ name: "Find the lease PDF", parent_id: "lease", priority: "high" });
   });
 
-  it("update, comment (always by User), done and reopen", async () => {
+  it("update, comment (always by Ethan), done and reopen", async () => {
     expect(await ok({ action: "update", id: "lease", description: "Renewal terms", due: { date: "2026-12-01", time: "09:30" } })).toMatchObject({
       id: "lease",
       description: "Renewal terms",
       due: { date: "2026-12-01", time: "09:30" },
     });
+    expect(await ok({ action: "update", id: "lease", priority: "high" })).toMatchObject({
+      priority: "high",
+      due: { date: "2026-12-01", time: "09:30" },
+    });
+    expect(await ok({ action: "update", id: "lease", due: null })).not.toHaveProperty("due");
 
     const c = await ok({ action: "comment", id: "lease", text: "  Landlord says Monday  " });
-    expect(c.due).toEqual({ date: "2026-12-01", time: "09:30" });
-    expect(TODO_AUTHOR).toBe("User");
-    expect(c.comments).toEqual([{ id: expect.stringMatching(/^c-[0-9a-f]{8}$/), text: "Landlord says Monday", author: "User", at: expect.any(String) }]);
+    expect(TODO_AUTHOR).toBe("Ethan");
+    expect(c.comments).toEqual([{ id: expect.stringMatching(/^c-[0-9a-f]{8}$/), text: "Landlord says Monday", author: "Ethan", at: expect.any(String) }]);
 
     const done = await ok({ action: "done", id: "lease" });
     expect(Date.parse(done.done_at!)).not.toBeNaN();
     expect(await ok({ action: "done", id: "lease" })).toEqual(done);
     expect(await ok({ action: "reopen", id: "lease" })).not.toHaveProperty("done_at");
     expect(find("lease")).not.toHaveProperty("done_at");
-    expect(find("lease")?.due).toEqual({ date: "2026-12-01", time: "09:30" });
   });
 
   it("maps an unknown id to 404 and ab's refusals to 400", async () => {
@@ -184,7 +187,7 @@ describe("POST /__ab/todo", () => {
       { action: "done", id: "" },
       { action: "done", id: 3 },
       { action: "done", id: "lease", extra: true },
-      { action: "comment", id: "lease", text: "Hi", author: "Assistant" },
+      { action: "comment", id: "lease", text: "Hi", author: "Six" },
       { action: "add", name: "x", id: "chosen-id" },
       ["done", "lease"],
       null,
@@ -199,8 +202,8 @@ describe("POST /__ab/todo", () => {
     expect([get.status, await get.text()]).toEqual([405, NO]);
     const body = JSON.stringify({ action: "done", id: "lease" });
     await refused(403, () => rawPost("evil.example:8085", body));
-    await refused(403, () => rawPost("board.localhost.evil.example", body));
-    for (const origin of ["https://evil.example", "http://board.localhost.evil.example:8085", "null"])
+    await refused(403, () => rawPost("grok.board.evil.example", body));
+    for (const origin of ["https://evil.example", "http://grok.board.evil.example:8085", "null"])
       await refused(403, () => post({ action: "done", id: "lease" }, { Origin: origin }));
     await refused(415, () => post({ action: "done", id: "lease" }, { "Content-Type": "text/plain" }));
   });

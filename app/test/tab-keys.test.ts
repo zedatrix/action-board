@@ -19,10 +19,13 @@ describe("tabIndexForKey", () => {
     expect(tabIndexForKey(cmd("4"), 3)).toBeNull();
   });
 
-  it("follows a longer tab list", () => {
-    expect(tabIndexForKey(cmd("4"), 5)).toBe(3);
-    expect(tabIndexForKey(cmd("5"), 5)).toBe(4);
-    expect(tabIndexForKey(cmd("6"), 5)).toBeNull();
+  it("maps Cmd-4 through Cmd-8 to Documents Project, CRM Project, Holds, Usage and Settings", () => {
+    expect(tabIndexForKey(cmd("4"), 8)).toBe(3);
+    expect(tabIndexForKey(cmd("5"), 8)).toBe(4);
+    expect(tabIndexForKey(cmd("6"), 8)).toBe(5);
+    expect(tabIndexForKey(cmd("7"), 8)).toBe(6);
+    expect(tabIndexForKey(cmd("8"), 8)).toBe(7);
+    expect(tabIndexForKey(cmd("9"), 8)).toBeNull();
   });
 
   it("ignores Cmd-0, other modifiers, plain digits and other keys", () => {

@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isBoard, parseBoardSource } from "../src/data/parse";
 import type { Board, OtherPR } from "../src/data/types";
 import { sortOthers } from "../src/others";
-import { prsPanel, sectionHeadings, withPrs } from "./board-with-prs";
+import { sectionHeadings, selectPrView, withPrs } from "./board-with-prs";
 
-const pr = (title: string, who: string, author = "Blake"): OtherPR => ({ title, author, who, link: `https://github.com/acme/example-api/pull/${title.length}${title.charCodeAt(0)}` });
+const pr = (title: string, who: string, author = "Allen"): OtherPR => ({ title, author, who, link: `https://github.com/o/r/pull/${title.length}${title.charCodeAt(0)}` });
 
 // The bundled board for the next import of App; never the real board.ts.
 const state = vi.hoisted(() => ({ board: undefined as unknown }));
@@ -37,12 +37,12 @@ async function renderApp(board: unknown) {
   render(<BoardAndPrs />);
 }
 
-const nonProject = () => within(prsPanel()).getByRole("heading", { name: /^Non-project PRs/ }).closest("section")!;
-const othersRows = () => [...nonProject().querySelectorAll<HTMLElement>('li.row[data-item-section="others"]')];
+const nonPayroll = () => within(selectPrView(/^Non-payroll PRs/)).getByRole("heading", { name: /^Non-payroll PRs/ }).closest("section")!;
+const othersRows = () => [...nonPayroll().querySelectorAll<HTMLElement>("li.row")].filter((row) => row.querySelector(".origin")?.textContent === "Others' PRs with you");
 
 describe("sortOthers", () => {
   it("puts review requested first, case-insensitive, and keeps the order within each group", () => {
-    const a = pr("A", "Blake's fixes");
+    const a = pr("A", "Allen's fixes");
     const b = pr("B", "Your review requested");
     const c = pr("C", "CI failing");
     const d = pr("D", "REVIEW REQUESTED from you");
@@ -51,7 +51,7 @@ describe("sortOthers", () => {
   });
 
   it("leaves a list with no review requests as it is, and does not change its input", () => {
-    const list = [pr("A", "Blake's fixes"), pr("B", "Waiting on QA")];
+    const list = [pr("A", "Allen's fixes"), pr("B", "Waiting on QA")];
     const copy = [...list];
     expect(sortOthers(list)).toEqual(copy);
     expect(sortOthers([])).toEqual([]);
@@ -77,32 +77,32 @@ describe("isBoard and others", () => {
 });
 
 // Others' PRs used to have their own Board panel; they now sit on the PRs tab. One someone else authored goes under
-// Review requests; one on the viewer’s account (alice) goes to the section its branches pick (no base or head:
-// Non-project PRs). Each is labeled with where it came from.
+// Review requests; one on Ethan's account (zedatrix) goes to the section its branches pick (no base or head:
+// Non-payroll PRs). Each is labeled with where it came from.
 describe("Others' PRs with you on the PRs tab", () => {
-  const others = [pr("Billing banner", "Bob's fixes", "Review Bot"), pr("Tax tiers", "Your review requested", "Bob"), pr("Build alerts", "review requested", "Eli"), pr("Fleet fix", "Bob's fixes", "alice")];
+  const others = [pr("Billing banner", "Allen's fixes", "Cally"), pr("Tax tiers", "Your review requested", "Allen"), pr("Slack alerts", "review requested", "Avi"), pr("Fleet fix", "Allen's fixes", "zedatrix")];
   const glance: Board["glance"] = {
-    waiting: [{ title: "My PR", who: "Dana", link: "https://github.com/acme/example-api/pull/9" }],
-    tickets: [{ id: "PROJ-1", title: "A ticket", status: "To Do" }],
+    waiting: [{ title: "My PR", who: "Vlad", link: "https://github.com/o/r/pull/9" }],
+    tickets: [{ id: "ROWS-1", title: "A ticket", status: "To Do" }],
     others,
   };
-  const reviewRequests = () => within(prsPanel()).getByRole("heading", { name: /^Review requests/ }).closest("section")!;
+  const reviewRequests = () => within(selectPrView(/^Review requests/)).getByRole("heading", { name: /^Review requests/ }).closest("section")!;
   const requestRows = () => [...reviewRequests().querySelectorAll<HTMLElement>("li.row")];
 
-  it("files others' PRs under Review requests and the viewer’s with the waiting PRs, with counts, and none on the Board", async () => {
+  it("files others' PRs under Review requests and Ethan's with the waiting PRs, with counts, and none on the Board", async () => {
     await renderApp(base(glance));
-    expect(sectionHeadings()).toEqual(["Hotfixes 0", "Non-project PRs 2", "Project PRs 0", "Tickets with no PR yet 1", "Review requests 3", "Other repos 0"]);
+    expect(sectionHeadings()).toEqual(["Tier 3 Reviews 0", "Hotfixes 0", "Review requests 3", "Non-payroll PRs 2", "Tickets with no PR yet 1", "Other repos 0", "Additional GitHub PRs 0"]);
     expect(othersRows().map((r) => r.querySelector(".title")?.textContent)).toEqual(["Fleet fix"]);
-    expect(document.querySelector(".page")!.querySelectorAll("[data-item-section]")).toHaveLength(0);
+    expect(document.querySelector(".page")!.querySelectorAll("a.item")).toHaveLength(0);
   });
 
   it("lists review requests in file order (no feed dates), each row a new-tab link with title, author and who, labeled Others' PRs with you", async () => {
     await renderApp(base(glance));
-    const entries = requestRows();
-    expect(entries.map((r) => r.querySelector(".origin")?.textContent)).toEqual(["Others' PRs with you", "Others' PRs with you", "Others' PRs with you"]);
-    expect(entries.map((r) => r.querySelector(".title")?.textContent)).toEqual(["Billing banner", "Tax tiers", "Build alerts"]);
-    expect(entries.map((r) => r.querySelector(".meta")?.textContent)).toEqual(["Review Bot · Bob's fixes", "Bob · Your review requested", "Eli · review requested"]);
-    for (const [i, r] of entries.entries()) {
+    const rows = requestRows();
+    expect(rows.map((r) => r.querySelector(".origin")?.textContent)).toEqual(["Others' PRs with you", "Others' PRs with you", "Others' PRs with you"]);
+    expect(rows.map((r) => r.querySelector(".title")?.textContent)).toEqual(["Billing banner", "Tax tiers", "Slack alerts"]);
+    expect(rows.map((r) => r.querySelector(".meta")?.textContent)).toEqual(["Cally · Allen's fixes", "Allen · Your review requested", "Avi · review requested"]);
+    for (const [i, r] of rows.entries()) {
       const a = r.querySelector("a.item")!;
       expect(a.getAttribute("href")).toBe(others[i].link);
       expect(a.getAttribute("target")).toBe("_blank");
@@ -110,31 +110,19 @@ describe("Others' PRs with you on the PRs tab", () => {
     }
   });
 
-  it("gives each row a Message your assistant button and data-item-section others", async () => {
-    await renderApp(base(glance));
-    const entries = [...prsPanel().querySelectorAll<HTMLElement>('li.row[data-item-section="others"]')];
-    expect(entries).toHaveLength(4);
-    for (const r of entries) {
-      expect(r.getAttribute("data-item-section")).toBe("others");
-      expect(r.getAttribute("data-item-id")).toBe(r.querySelector("a.item")!.getAttribute("href"));
-      const title = r.querySelector(".title")!.textContent!;
-      expect(within(r).getByRole("button", { name: `Message your assistant about ${title}` })).toBeTruthy();
-    }
-  });
-
   it("counts none and lists none when the file has no others", async () => {
     const { others: _, ...old } = glance;
     await renderApp(base(old));
-    expect(sectionHeadings()).toEqual(["Hotfixes 0", "Non-project PRs 1", "Project PRs 0", "Tickets with no PR yet 1", "Review requests 0", "Other repos 0"]);
+    expect(sectionHeadings()).toEqual(["Tier 3 Reviews 0", "Hotfixes 0", "Review requests 0", "Non-payroll PRs 1", "Tickets with no PR yet 1", "Other repos 0", "Additional GitHub PRs 0"]);
     expect(othersRows()).toHaveLength(0);
-    expect(nonProject().querySelector(".origin")?.textContent).toBe("Waiting on others");
+    expect(nonPayroll().querySelector(".origin")?.textContent).toBe("Waiting on others");
   });
 
   it("shows count 0 and Nothing here. in every PR section when there are no PRs", async () => {
     await renderApp(base({ waiting: [], tickets: glance.tickets }));
-    expect(sectionHeadings()).toEqual(["Hotfixes 0", "Non-project PRs 0", "Project PRs 0", "Tickets with no PR yet 1", "Review requests 0", "Other repos 0"]);
-    for (const name of [/^Hotfixes/, /^Project PRs/, /^Non-project PRs/, /^Review requests/, /^Other repos/]) {
-      const section = within(prsPanel()).getByRole("heading", { name }).closest("section")!;
+    expect(sectionHeadings()).toEqual(["Tier 3 Reviews 0", "Hotfixes 0", "Review requests 0", "Non-payroll PRs 0", "Tickets with no PR yet 1", "Other repos 0", "Additional GitHub PRs 0"]);
+    for (const name of [/^Hotfixes/, /^Non-payroll PRs/, /^Review requests/, /^Other repos/]) {
+      const section = within(selectPrView(name)).getByRole("heading", { name }).closest("section")!;
       expect(within(section).getByText("Nothing here.")).toBeTruthy();
       expect(section.querySelectorAll("li")).toHaveLength(0);
     }

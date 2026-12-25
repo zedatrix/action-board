@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Board } from "../src/data/types";
 import { STORAGE_KEY } from "../src/delivery";
-import { prsPanel, withPrs } from "./board-with-prs";
+import { selectPrView, withPrs } from "./board-with-prs";
 
 const at = { answered_by: "chat" as const, answered_at: "2026-11-10T10:00:00.000Z" };
 const opts = [
@@ -27,7 +27,7 @@ vi.mock("../src/data/board", () => ({
     decisions: [
       d("single"),
       d("multi", { multiSelect: true }),
-      d("closed", { allowCustom: false }),
+      d("legacy", { allowCustom: false }),
       d("file-single", { answer: { answer: "yes", answer_label: "Yes", ...at } }),
       d("file-multi", { multiSelect: true, answer: { answer: ["yes", "no"], answer_label: ["Yes", "No"], ...at } }),
       d("file-custom", { answer: { answer: "custom", answer_label: "Later", custom_text: "Later", ...at } }),
@@ -59,19 +59,19 @@ async function renderApp() {
 }
 
 describe("App", () => {
-  it("hides decisions the file answered in each shape, and shows the Board sections (PR and ticket ones on the PRs tab)", async () => {
+  it("hides decisions the file answered in each shape, and shows the B4 sections (PR and ticket ones on the PRs tab)", async () => {
     await renderApp();
-    expect(shownIds()).toEqual(["single", "multi", "closed"]);
+    expect(shownIds()).toEqual(["single", "multi", "legacy"]);
     expect(screen.getByRole("heading", { name: /Needs you\s*3/ })).toBeTruthy();
     const board = document.querySelector<HTMLElement>(".page")!;
-    for (const name of ["Hotfixes", "Project PRs", "Non-project PRs", "Tickets with no PR yet"]) {
-      expect(within(prsPanel()).getByRole("heading", { name: new RegExp(`^${name}`) })).toBeTruthy();
+    for (const name of ["Hotfixes", "Non-payroll PRs", "Tickets with no PR yet"]) {
+      expect(within(selectPrView(new RegExp(`^${name}`))).getByRole("heading", { name: new RegExp(`^${name}`) })).toBeTruthy();
       expect(within(board).queryByRole("heading", { name: new RegExp(name) })).toBeNull();
     }
     expect(within(board).queryByRole("heading", { name: /Waiting on others|Others' PRs/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: /Parked/ })).toBeNull();
     expect(document.body.textContent).not.toMatch(/parked/i);
-    expect(within(card("closed")!).queryByRole("textbox")).toBeNull();
+    expect(within(card("legacy")!).getByRole("textbox", { name: "Your own answer" })).toBeTruthy();
     expect(within(card("single")!).getByRole("textbox")).toBeTruthy();
   });
 
@@ -97,9 +97,9 @@ describe("App", () => {
     expect(stored()).toEqual({});
     expect(card("single")).not.toBeNull();
 
-    fireEvent.change(input, { target: { value: "  Neither, ask Sage  " } });
+    fireEvent.change(input, { target: { value: "  Neither, ask Paul  " } });
     await act(async () => fireEvent.click(c.getByRole("button", { name: "Send answer" })));
-    expect(stored().single.payload).toMatchObject({ answer: "custom", answer_label: "Neither, ask Sage", custom_text: "Neither, ask Sage" });
+    expect(stored().single.payload).toMatchObject({ answer: "custom", answer_label: "Neither, ask Paul", custom_text: "Neither, ask Paul" });
     expect(card("single")).toBeNull();
   });
 });

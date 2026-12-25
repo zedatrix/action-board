@@ -3,9 +3,9 @@ import { act, cleanup, fireEvent, render, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Board } from "../src/data/types";
 import { isHot, prSections } from "../src/prs";
-import { prsPanel, withPrs } from "./board-with-prs";
+import { prsPanel, selectPrView, withPrs } from "./board-with-prs";
 
-const link = (n: number) => `https://github.com/acme/example-api/pull/${n}`;
+const link = (n: number) => `https://github.com/ROWSHR/rows-backend/pull/${n}`;
 const AT = "2026-11-26T15:04:00.000Z";
 
 const state = vi.hoisted(() => ({ board: undefined as unknown }));
@@ -14,6 +14,7 @@ vi.mock("../src/data/board", () => ({
     return state.board;
   },
 }));
+vi.mock("../src/data/payroll-testable", () => ({ payrollTestable: { updated_at: "2026-11-10T09:00:00.000Z", items: [] } }));
 
 // A stand-in for the browser's EventSource that the test drives by hand.
 class FakeEventSource extends EventTarget {
@@ -42,13 +43,13 @@ const glance: Board["glance"] = {
     { title: "Charlie (#13)", who: "QA", link: `${link(13)}/`, base: "develop" },
     { title: "Delta (#14)", who: "QA", link: link(14), base: "develop" },
   ],
-  // On User's account, so it sits in Non-project PRs with the waiting entries.
-  others: [{ title: "Echo (#15)", author: "alice", who: "Two approvals", link: link(15), hot: true }],
-  tickets: [{ id: "PROJ-1", title: "Ticket A", status: "In Review", link: "https://linear.app/acme/issue/PROJ-1" }],
+  // On Ethan's account, so it sits in Non-payroll PRs with the waiting rows.
+  others: [{ title: "Echo (#15)", author: "zedatrix", who: "Two approvals", link: link(15), hot: true }],
+  tickets: [{ id: "ROWS-1", title: "Ticket A", status: "In Review", link: "https://linear.app/rows/issue/ROWS-1" }],
 };
 const hotMap: Board["hot"] = {
   [link(11)]: { hot: false, by: "cli", at: AT },
-  [link(12)]: { hot: true, by: "user", at: AT },
+  [link(12)]: { hot: true, by: "ethan", at: AT },
   [link(13)]: { hot: true, by: "cli", at: AT },
 };
 const board = (hot: Board["hot"] = hotMap): Board => ({ updated_at: "2026-11-10T09:00:00.000Z", decisions: [], glance, hot });
@@ -80,9 +81,10 @@ async function renderPrs(b: Board = board()) {
   const { default: App } = await import("../src/App");
   const BoardAndPrs = withPrs(App);
   render(<BoardAndPrs />);
+  selectPrView(/^Non-payroll PRs/);
 }
 
-const section = () => within(prsPanel()).getByRole("heading", { name: /^Non-project PRs/ }).closest("section")!;
+const section = () => within(prsPanel()).getByRole("heading", { name: /^Non-payroll PRs/ }).closest("section")!;
 const titles = () => [...section().querySelectorAll("li.row .title")].map((t) => t.textContent);
 const row = (title: string) => [...prsPanel().querySelectorAll<HTMLElement>("li.row")].find((r) => r.querySelector(".title")?.textContent === title)!;
 const flame = (title: string) => within(row(title)).getByRole("button", { name: /^(Mark|Remove) HOT$/ });
@@ -97,7 +99,7 @@ describe("isHot", () => {
   });
 
   it("sorts by it: an explicit hot first, an explicit unhot not", () => {
-    const s = prSections(glance, new Map(), hotMap);
+    const s = prSections(glance, [], new Map(), hotMap);
     expect(s.other.map((r) => r.item.title)).toEqual(["Bravo (#12)", "Charlie (#13)", "Echo (#15)", "Alpha (#11)", "Delta (#14)"]);
   });
 });
@@ -118,8 +120,8 @@ describe("PRs tab HOT flame", () => {
     expect(row("Alpha (#11)").querySelector(".hot-badge")).toBeNull();
     expect(row("Alpha (#11)").classList.contains("hot")).toBe(false);
     // Who and when, in Eastern time, on the flame and the badge.
-    expect(flame("Bravo (#12)").title).toBe("HOT by user Nov 26, 2026, 10:04 AM ET");
-    expect(row("Bravo (#12)").querySelector<HTMLElement>(".hot-badge")!.title).toBe("HOT by user Nov 26, 2026, 10:04 AM ET");
+    expect(flame("Bravo (#12)").title).toBe("HOT by ethan Nov 26, 2026, 10:04 AM ET");
+    expect(row("Bravo (#12)").querySelector<HTMLElement>(".hot-badge")!.title).toBe("HOT by ethan Nov 26, 2026, 10:04 AM ET");
     expect(flame("Alpha (#11)").title).toBe("HOT removed by cli Nov 26, 2026, 10:04 AM ET");
     expect(flame("Delta (#14)").title).toBe("Mark HOT");
     expect(row("Echo (#15)").querySelector(".hot-badge")?.textContent).toBe("HOT");
@@ -154,11 +156,11 @@ describe("PRs tab HOT flame", () => {
     expect(row("Delta (#14)").querySelector(".hot-badge")).not.toBeNull();
     expect(titles()).toEqual(["Bravo (#12)", "Charlie (#13)", "Delta (#14)", "Echo (#15)", "Alpha (#11)"]);
 
-    const mark = { hot: true, by: "user", at: "2026-11-26T16:00:00.000Z" };
+    const mark = { hot: true, by: "ethan", at: "2026-11-26T16:00:00.000Z" };
     await act(async () => hotReply(json(200, { ok: true, mark, changed: true })));
     expect(flame("Delta (#14)").getAttribute("aria-pressed")).toBe("true");
     expect((flame("Delta (#14)") as HTMLButtonElement).disabled).toBe(false);
-    expect(flame("Delta (#14)").title).toBe("HOT by user Nov 26, 2026, 11:00 AM ET");
+    expect(flame("Delta (#14)").title).toBe("HOT by ethan Nov 26, 2026, 11:00 AM ET");
 
     // The live board brings the same mark: still hot, no reload, nothing else posted.
     act(() => FakeEventSource.instances[0].board(board({ ...hotMap, [link(14)]: mark })));
